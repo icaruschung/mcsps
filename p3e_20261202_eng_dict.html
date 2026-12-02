@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MCSPS P3E 20261202 Eng Dict</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f9ff;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .font-heading {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .spelling-input {
+      font-size: 18px !important; /* Prevents iOS/Android auto-zoom */
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+    /* Custom scrollbar for clean mobile view */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f0f9ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bae6fd;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex justify-center bg-sky-100/70 text-slate-800">
+
+  <!-- Main Portrait Container optimized for Samsung S21 / S25 (max-w-[420px]) -->
+  <div class="w-full max-w-[420px] min-h-[100dvh] bg-sky-50 shadow-xl flex flex-col relative overflow-x-hidden border-x border-sky-200/60">
+
+    <!-- Top Header Bar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-sky-200 px-3.5 py-2 sticky top-0 z-30 flex items-center justify-between shadow-xs">
+      <div class="flex items-center gap-2">
+        <!-- Mini Cinnamoroll Avatar -->
+        <div class="w-8 h-8 rounded-full bg-sky-100 border-2 border-sky-300 flex items-center justify-center overflow-hidden shrink-0">
+          <svg viewBox="0 0 120 80" class="w-7 h-6">
+            <path d="M35 35 C12 30, 5 55, 22 60 C34 62, 42 48, 42 40 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+            <path d="M85 35 C108 30, 115 55, 98 60 C86 62, 78 48, 78 40 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+            <ellipse cx="60" cy="42" rx="24" ry="19" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+            <circle cx="51" cy="41" r="2.8" fill="#0284c7"/>
+            <circle cx="69" cy="41" r="2.8" fill="#0284c7"/>
+            <ellipse cx="46" cy="46" rx="4" ry="2.2" fill="#fda4af"/>
+            <ellipse cx="74" cy="46" rx="4" ry="2.2" fill="#fda4af"/>
+            <path d="M56 46 Q60 50 64 46" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-heading text-base font-bold text-sky-900 leading-tight">MCSPS P3E 20261202 Eng Dict</h1>
+          <p class="text-[11px] font-semibold text-sky-500">Primary 3 • 52 Words</p>
+        </div>
+      </div>
+
+      <!-- Audio Speed Toggle -->
+      <button id="speedToggleBtn" onclick="window.toggleSpeed()" class="min-h-[34px] px-2.5 py-1 rounded-full bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-800 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+        <span id="speedIcon">🐇</span>
+        <span id="speedText">1.0x</span>
+      </button>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1 px-3.5 py-2.5 pb-16 flex flex-col">
+
+      <!-- ==================== SCREEN 1: HOME ==================== -->
+      <section id="screen-home" class="space-y-2.5 my-auto">
+        <!-- Hero Mascot Card -->
+        <div class="bg-gradient-to-b from-white to-sky-100/70 rounded-2xl p-3.5 border-2 border-sky-200 shadow-sm text-center relative overflow-hidden">
+          <div class="animate-float mx-auto w-28 h-16 flex items-center justify-center mb-0.5">
+            <!-- Cinnamoroll Mascot SVG -->
+            <svg viewBox="0 0 200 130" class="w-full h-full drop-shadow-xs">
+              <!-- Cloud base -->
+              <path d="M45 105 Q35 105 35 95 Q35 83 48 83 Q55 70 72 73 Q85 65 100 72 Q115 65 128 73 Q145 70 152 83 Q165 83 165 95 Q165 105 155 105 Z" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+              <!-- Left Floppy Ear -->
+              <path d="M68 55 C28 45, 12 85, 38 94 C56 99, 70 76, 72 64 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Right Floppy Ear -->
+              <path d="M132 55 C172 45, 188 85, 162 94 C144 99, 130 76, 128 64 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Body & Paws -->
+              <ellipse cx="100" cy="84" rx="22" ry="16" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+              <ellipse cx="83" cy="82" rx="7" ry="5" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.5"/>
+              <ellipse cx="117" cy="82" rx="7" ry="5" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.5"/>
+              <!-- Head -->
+              <ellipse cx="100" cy="56" rx="34" ry="26" fill="#ffffff" stroke="#7dd3fc" stroke-width="3.5"/>
+              <!-- Blue Eyes -->
+              <ellipse cx="86" cy="55" rx="3.8" ry="4.5" fill="#0284c7"/>
+              <ellipse cx="114" cy="55" rx="3.8" ry="4.5" fill="#0284c7"/>
+              <circle cx="85" cy="53.5" r="1.2" fill="#ffffff"/>
+              <circle cx="113" cy="53.5" r="1.2" fill="#ffffff"/>
+              <!-- Pink Cheeks -->
+              <ellipse cx="77" cy="62" rx="6" ry="3.2" fill="#fda4af" opacity="0.85"/>
+              <ellipse cx="123" cy="62" rx="6" ry="3.2" fill="#fda4af" opacity="0.85"/>
+              <!-- Cute Mouth -->
+              <path d="M94 62 Q97 66 100 62 Q103 66 106 62" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h2 class="font-heading text-xl font-bold text-sky-900 leading-tight">Ready to Spell, Celine?</h2>
+          <p class="text-[11px] text-slate-600 mt-0.5 px-1">Listen to Cinnamoroll and type the right English word!</p>
+
+          <!-- Mastered Progress Bar & Reset Button -->
+          <div class="mt-2.5 bg-white/90 border border-sky-200 rounded-xl p-2 text-left space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-sky-900">Mastered: <span id="homeMasteredCount" class="text-sky-600">0</span> / 52</span>
+              <div class="flex items-center gap-1.5">
+                <button id="homeResetBtn" onclick="window.handleResetProgress()" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[10px] font-bold transition">
+                  Reset Progress
+                </button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
+              <div id="homeMasteredBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Practice Mode Buttons -->
+        <div class="space-y-2">
+          <button onclick="window.startTest('quick20')" class="w-full min-h-[56px] bg-white hover:bg-sky-50 border-2 border-sky-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center text-xl shadow-xs shrink-0">⚡</div>
+              <div>
+                <div class="font-heading text-base font-bold text-slate-800 leading-tight">20-Word Quick Test</div>
+                <div class="text-[11px] text-slate-500 font-medium" id="homeQuick20Subtitle">Smart 20 words (unmastered first)</div>
+              </div>
+            </div>
+            <span class="text-sky-500 font-bold text-lg">➔</span>
+          </button>
+
+          <button onclick="window.startTest('all52')" class="w-full min-h-[56px] bg-white hover:bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center text-xl shadow-xs shrink-0">🏆</div>
+              <div>
+                <div class="font-heading text-base font-bold text-slate-800 leading-tight">Full 52-Word Challenge</div>
+                <div class="text-[11px] text-slate-500 font-medium">Practice every single dictation word</div>
+              </div>
+            </div>
+            <span class="text-indigo-500 font-bold text-lg">➔</span>
+          </button>
+
+          <button id="homeTrickyBtn" onclick="window.startTest('tricky')" class="w-full min-h-[56px] bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-400 text-white flex items-center justify-center text-xl shadow-xs shrink-0">⭐</div>
+              <div>
+                <div class="font-heading text-base font-bold text-amber-950 leading-tight">Practice Tricky Words</div>
+                <div class="text-[11px] text-amber-800 font-semibold" id="homeTrickySubtitle">0 starred words to review</div>
+              </div>
+            </div>
+            <span class="text-amber-600 font-bold text-lg">➔</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: SPELLING TEST ==================== -->
+      <section id="screen-test" class="hidden flex-1 flex flex-col justify-between space-y-2.5">
+        <!-- Progress Header -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold text-sky-800">
+            <button onclick="window.exitTestToHome()" class="px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-slate-600 hover:bg-slate-100 active:scale-95 transition">
+              ← Quit
+            </button>
+            <span>Word <span id="testCurrentIdx" class="text-sky-600 text-sm">1</span> of <span id="testTotalCount">20</span></span>
+            <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">⭐ <span id="testStars">0</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-sky-200/70 rounded-full overflow-hidden p-0.5">
+            <div id="testProgressBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm text-center space-y-2.5 my-auto">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-bold uppercase tracking-wider" id="wordCategoryTag">
+            Unit 3 Animal
+          </div>
+
+          <!-- Audio Button with Cinnamoroll Headphones -->
+          <div class="flex flex-col items-center">
+            <button onclick="window.playCurrentWordAudio()" class="w-14 h-14 rounded-full bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white shadow-md border-4 border-sky-100 flex flex-col items-center justify-center active:scale-95 transition">
+              <span class="text-xl leading-none">🔊</span>
+              <span class="text-[9px] font-bold">Listen</span>
+            </button>
+          </div>
+
+          <!-- Chinese Translation Prompt -->
+          <div class="bg-sky-50/90 border border-sky-200/80 rounded-xl py-1.5 px-3">
+            <div class="text-[10px] font-semibold text-sky-600 uppercase tracking-wide">Chinese Meaning</div>
+            <div id="testChinesePrompt" class="text-lg font-bold text-slate-800">長頸鹿</div>
+          </div>
+
+          <!-- Custom On-Screen Character Input Display & Tile Bank (No Phone Keyboard) -->
+          <div class="space-y-2">
+            <div id="testInputDisplayBox" class="relative flex items-center justify-between bg-slate-50 border-2 border-sky-300 rounded-xl px-2.5 py-2 min-h-[46px] transition">
+              <div id="testBuiltDisplay" class="flex-1 text-center font-heading text-xl font-extrabold tracking-widest text-slate-900 min-h-[28px] flex items-center justify-center">
+                <span class="text-xs font-sans font-semibold text-slate-400 tracking-normal">Tap letters below to spell...</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="window.backspaceTestLetter()" aria-label="Backspace" class="h-8 px-2.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm active:scale-90 transition">
+                  ⌫
+                </button>
+                <button type="button" onclick="window.clearInput()" aria-label="Clear text" class="h-8 px-2 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 font-bold text-xs active:scale-90 transition">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- On-Screen Character Bank -->
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2">
+              <div id="testLetterBank" class="flex flex-wrap justify-center gap-1.5">
+                <!-- Dynamically generated letter buttons -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button onclick="window.checkAnswer()" class="w-full min-h-[44px] bg-sky-500 hover:bg-sky-600 text-white font-heading text-base font-bold py-2 rounded-xl shadow-md active:translate-y-0.5 transition">
+            Check Spelling ✓
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: 2-STEP MEMORY COACH MODAL ==================== -->
+      <section id="screen-coach" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 overflow-y-auto">
+        <div class="w-full max-w-[400px] bg-white rounded-2xl border-2 border-sky-300 shadow-2xl p-3.5 space-y-2.5 my-auto">
+          
+          <!-- Coach Header -->
+          <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🐶</span>
+              <div>
+                <h3 class="font-heading text-sm font-bold text-sky-900 leading-tight">Cinnamoroll Memory Coach</h3>
+                <p class="text-[10px] font-semibold text-sky-500" id="coachStepBadge">Step 1 of 2</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⭐ Tricky</span>
+          </div>
+
+          <!-- STEP 1: Compare & Syllables -->
+          <div id="coachStep1" class="space-y-2.5 text-center">
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+              <div class="text-[10px] text-rose-500 font-bold mb-0.5">Your Typing vs Correct Word</div>
+              <div class="flex items-center justify-center gap-2 text-sm font-bold">
+                <span id="coachYourInput" class="line-through text-rose-400">girafes</span>
+                <span class="text-slate-300">➔</span>
+                <span id="coachTargetWord" class="text-emerald-600 font-extrabold text-base">giraffes</span>
+              </div>
+            </div>
+
+            <!-- Syllable Breakdown Card -->
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[10px] text-sky-600 font-extrabold uppercase tracking-wider">Syllables & Phonics Chunks</div>
+              <div id="coachSyllablesDisplay" class="flex flex-wrap justify-center gap-1 py-0.5">
+                <!-- Dynamically rendered -->
+              </div>
+              <button onclick="window.playCoachAudio()" class="inline-flex items-center gap-1 bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs active:scale-95 transition">
+                <span>🔊 Hear Pronunciation</span>
+              </button>
+            </div>
+
+            <button onclick="window.advanceCoachStep(2)" class="w-full min-h-[44px] bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow-sm active:translate-y-0.5 transition font-heading text-sm">
+              Next: Practice Spelling Once ➔
+            </button>
+          </div>
+
+          <!-- STEP 2: Spell Once with Touch Letter Tile Bank -->
+          <div id="coachStep2" class="hidden space-y-2 text-center">
+            <div class="text-base font-extrabold text-slate-800 font-heading" id="coachStep2Chinese">
+              長頸鹿
+            </div>
+
+            <!-- ================= TAP-TO-BUILD PUZZLE ================= -->
+            <div id="coachOpt1Container" class="space-y-2">
+              <p class="text-[11px] text-slate-600 font-bold" id="opt1Instruction">Tap the letter tiles in order to build the word!</p>
+
+              <!-- Built Word Slots -->
+              <div id="opt1SlotsContainer" class="flex flex-wrap justify-center gap-1 min-h-[40px] bg-slate-50 border-2 border-dashed border-sky-300 rounded-xl p-2">
+                <!-- Dynamically filled slots -->
+              </div>
+
+              <!-- Gentle Feedback Banner -->
+              <div id="opt1Feedback" class="text-[11px] font-bold text-rose-500 min-h-[16px]"></div>
+
+              <!-- Shuffled Tile Bank -->
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
+                <div class="text-[10px] font-extrabold text-sky-600 uppercase tracking-wider">Tap Next Letter</div>
+                <div id="opt1TileBank" class="flex flex-wrap justify-center gap-1.5">
+                  <!-- Dynamically generated tiles -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Completion Banner (Prominent Answer Reveal) -->
+            <div id="coachStep2FinishedBox" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 space-y-2 shadow-xs">
+              <div class="text-[11px] text-emerald-700 font-bold uppercase tracking-wider" id="coachFinishedTitle">Awesome! Correct Spelling:</div>
+              <div class="text-2xl font-extrabold text-emerald-700 font-heading tracking-wide py-0.5" id="coachStep2CorrectWordShow"></div>
+              <div class="text-[11px] text-emerald-800 font-semibold">Saved to Celine's Tricky List ⭐</div>
+              <button onclick="window.skipCoachAndNext()" class="w-full min-h-[44px] bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow-sm font-heading text-sm active:scale-95 transition">
+                Continue to Next Word ➔
+              </button>
+            </div>
+          </div>
+
+          <!-- ALWAYS ACCESSIBLE ESCAPE LINK -->
+          <div class="border-t border-slate-100 pt-1 text-center">
+            <button id="coachEscapeBtn" onclick="window.handleCoachEscape()" class="text-[11px] font-semibold text-slate-400 hover:text-sky-600 underline">
+              Show Answer & Move On →
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: RESULTS SUMMARY ==================== -->
+      <section id="screen-results" class="hidden space-y-4 my-auto text-center">
+        <div class="bg-white rounded-3xl p-6 border-2 border-sky-200 shadow-sm space-y-4">
+          <div class="text-5xl animate-bounce">🎉</div>
+          <div>
+            <h2 class="font-heading text-2xl font-bold text-sky-900">Great Job, Celine!</h2>
+            <p class="text-xs text-slate-500 mt-1">You finished this dictation practice session!</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-sky-600">First-Try Score</div>
+              <div id="resultScoreText" class="font-heading text-2xl font-bold text-sky-900 mt-0.5">18 / 20</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-amber-600">Stars Earned</div>
+              <div id="resultStarsText" class="font-heading text-2xl font-bold text-amber-600 mt-0.5">⭐ 18</div>
+            </div>
+          </div>
+
+          <!-- Missed Words Summary -->
+          <div id="resultMissedContainer" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-rose-700 flex items-center justify-between">
+              <span>Words Saved for Review:</span>
+              <span id="resultMissedCount" class="bg-rose-200 text-rose-900 px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="resultMissedList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button onclick="window.switchTab('home')" class="w-full min-h-[50px] bg-sky-500 hover:bg-sky-600 text-white font-heading text-base font-bold py-3 rounded-2xl shadow-sm active:scale-98 transition">
+              Back to Home 🏠
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: 52-WORD STUDY LIST ==================== -->
+      <section id="screen-study" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-heading text-xl font-bold text-sky-900">52 Dictation Words</h2>
+          <span class="text-xs font-bold text-sky-600 bg-sky-100 px-2.5 py-1 rounded-full">Tap 🔊 to hear</span>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button onclick="window.filterStudyList('all')" id="filter-all" class="px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500 text-white shrink-0">All (52)</button>
+          <button onclick="window.filterStudyList('part1')" id="filter-part1" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-sky-200 shrink-0">Unit 3 (24)</button>
+          <button onclick="window.filterStudyList('part2')" id="filter-part2" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-sky-200 shrink-0">Opposites (21)</button>
+          <button onclick="window.filterStudyList('part3')" id="filter-part3" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-sky-200 shrink-0">Story (7)</button>
+        </div>
+
+        <div id="studyWordsContainer" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: TRICKY WORDS LIST ==================== -->
+      <section id="screen-tricky" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-heading text-xl font-bold text-amber-950">Celine's Tricky Words ⭐</h2>
+            <p class="text-xs text-slate-500">Words missed during practice appear here</p>
+          </div>
+          <button onclick="window.startTest('tricky')" id="trickyPracticeTopBtn" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-xs shadow-xs active:scale-95 transition">
+            Practice All ➔
+          </button>
+        </div>
+
+        <div id="trickyWordsContainer" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottomNav" class="fixed bottom-0 w-full max-w-[420px] bg-white/95 backdrop-blur-md border-t border-sky-200 px-2 py-1 flex justify-around items-center z-30">
+      <button onclick="window.switchTab('home')" id="nav-home" class="flex-1 py-1 flex flex-col items-center justify-center text-sky-600 font-bold rounded-xl">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[10px] mt-0.5">Home</span>
+      </button>
+      <button onclick="window.switchTab('study')" id="nav-study" class="flex-1 py-1 flex flex-col items-center justify-center text-slate-400 font-semibold rounded-xl">
+        <span class="text-lg leading-none">📖</span>
+        <span class="text-[10px] mt-0.5">Word List</span>
+      </button>
+      <button onclick="window.switchTab('tricky')" id="nav-tricky" class="flex-1 py-1 flex flex-col items-center justify-center text-slate-400 font-semibold rounded-xl relative">
+        <span class="text-lg leading-none">⭐</span>
+        <span class="text-[10px] mt-0.5">Tricky (<span id="navTrickyCount">0</span>)</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 52-WORD VOCABULARY DATABASE (MCSPS P3E 20261202 Eng Dict)
+    // -------------------------------------------------------------
+    const VOCAB_DATABASE = [
+      // Part 1: Unit 3 — Animal World & Habitats (24 Words)
+      { id: 1, word: "grasslands", zh: "草原", syllables: ["grass", "lands"], part: "part1" },
+      { id: 2, word: "roam", zh: "漫遊；閒逛", syllables: ["roam"], part: "part1" },
+      { id: 3, word: "lions", zh: "獅子", syllables: ["li", "ons"], part: "part1" },
+      { id: 4, word: "zebras", zh: "斑馬", syllables: ["ze", "bras"], part: "part1" },
+      { id: 5, word: "giraffes", zh: "長頸鹿", syllables: ["gi", "raffes"], part: "part1" },
+      { id: 6, word: "deer", zh: "鹿", syllables: ["deer"], part: "part1" },
+      { id: 7, word: "grasses", zh: "草；牧草", syllables: ["grass", "es"], part: "part1" },
+      { id: 8, word: "leaves", zh: "樹葉", syllables: ["leaves"], part: "part1" },
+      { id: 9, word: "oceans", zh: "海洋", syllables: ["o", "ceans"], part: "part1" },
+      { id: 10, word: "whales", zh: "鯨魚", syllables: ["whales"], part: "part1" },
+      { id: 11, word: "dolphins", zh: "海豚", syllables: ["dol", "phins"], part: "part1" },
+      { id: 12, word: "colourful", zh: "色彩繽紛的", syllables: ["col", "our", "ful"], part: "part1" },
+      { id: 13, word: "sharks", zh: "鯊魚", syllables: ["sharks"], part: "part1" },
+      { id: 14, word: "seals", zh: "海豹", syllables: ["seals"], part: "part1" },
+      { id: 15, word: "octopus", zh: "章魚", syllables: ["oc", "to", "pus"], part: "part1" },
+      { id: 16, word: "hunting", zh: "獵食；打獵", syllables: ["hunt", "ing"], part: "part1" },
+      { id: 17, word: "rainforests", zh: "雨林", syllables: ["rain", "for", "ests"], part: "part1" },
+      { id: 18, word: "orang-utans", zh: "猩猩", syllables: ["o", "rang", "u", "tans"], part: "part1" },
+      { id: 19, word: "parrots", zh: "鸚鵡", syllables: ["par", "rots"], part: "part1" },
+      { id: 20, word: "insects", zh: "昆蟲", syllables: ["in", "sects"], part: "part1" },
+      { id: 21, word: "munch", zh: "用力咀嚼", syllables: ["munch"], part: "part1" },
+      { id: 22, word: "butterflies", zh: "蝴蝶", syllables: ["but", "ter", "flies"], part: "part1" },
+      { id: 23, word: "sea", zh: "海；海洋", syllables: ["sea"], part: "part1" },
+      { id: 24, word: "land", zh: "陸地", syllables: ["land"], part: "part1" },
+
+      // Part 2: Opposites Vocabulary (21 Words)
+      { id: 25, word: "strong", zh: "強壯的", syllables: ["strong"], part: "part2" },
+      { id: 26, word: "weak", zh: "虛弱的", syllables: ["weak"], part: "part2" },
+      { id: 27, word: "warm", zh: "溫暖的", syllables: ["warm"], part: "part2" },
+      { id: 28, word: "cold", zh: "寒冷的", syllables: ["cold"], part: "part2" },
+      { id: 29, word: "wet", zh: "濕的", syllables: ["wet"], part: "part2" },
+      { id: 30, word: "black", zh: "黑色的", syllables: ["black"], part: "part2" },
+      { id: 31, word: "fine", zh: "晴朗的；好的", syllables: ["fine"], part: "part2" },
+      { id: 32, word: "slow", zh: "慢的", syllables: ["slow"], part: "part2" },
+      { id: 33, word: "under", zh: "在……下面", syllables: ["un", "der"], part: "part2" },
+      { id: 34, word: "pull", zh: "拉", syllables: ["pull"], part: "part2" },
+      { id: 35, word: "fast", zh: "快的", syllables: ["fast"], part: "part2" },
+      { id: 36, word: "over", zh: "在……上方", syllables: ["o", "ver"], part: "part2" },
+      { id: 37, word: "tall", zh: "高的", syllables: ["tall"], part: "part2" },
+      { id: 38, word: "thick", zh: "厚的；粗的", syllables: ["thick"], part: "part2" },
+      { id: 39, word: "sad", zh: "傷心的", syllables: ["sad"], part: "part2" },
+      { id: 40, word: "open", zh: "打開的；開", syllables: ["o", "pen"], part: "part2" },
+      { id: 41, word: "cheap", zh: "便宜的", syllables: ["cheap"], part: "part2" },
+      { id: 42, word: "far", zh: "遠的", syllables: ["far"], part: "part2" },
+      { id: 43, word: "asleep", zh: "睡著的", syllables: ["a", "sleep"], part: "part2" },
+      { id: 44, word: "never", zh: "從不", syllables: ["nev", "er"], part: "part2" },
+      { id: 45, word: "awake", zh: "醒著的", syllables: ["a", "wake"], part: "part2" },
+
+      // Part 3: Story Keywords (7 Words)
+      { id: 46, word: "donkey", zh: "驢", syllables: ["don", "key"], part: "part3" },
+      { id: 47, word: "mistress", zh: "女主人", syllables: ["mis", "tress"], part: "part3" },
+      { id: 48, word: "street", zh: "街道", syllables: ["street"], part: "part3" },
+      { id: 49, word: "brayed", zh: "（驢）鳴叫", syllables: ["brayed"], part: "part3" },
+      { id: 50, word: "skinny", zh: "皮包骨的；瘦削的", syllables: ["skin", "ny"], part: "part3" },
+      { id: 51, word: "bundle", zh: "捆；束", syllables: ["bun", "dle"], part: "part3" },
+      { id: 52, word: "hunt", zh: "打獵；獵捕", syllables: ["hunt"], part: "part3" }
+    ];
+
+    // -------------------------------------------------------------
+    // SAFE STORAGE HELPERS (AUTO-SAVE & LOAD PROGRESS)
+    // -------------------------------------------------------------
+    const STORAGE_KEY = 'celine_p3_tricky_words_v2';
+    const MASTERED_STORAGE_KEY = 'celine_p3_mastered_words_v2';
+
+    function getStoredIdSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveStoredIdSet(key, idSet) {
+      try {
+        localStorage.setItem(key, JSON.stringify(Array.from(idSet)));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function saveAllProgress() {
+      saveStoredIdSet(STORAGE_KEY, state.trickyWordIds);
+      saveStoredIdSet(MASTERED_STORAGE_KEY, state.masteredWordIds);
+    }
+
+    // -------------------------------------------------------------
+    // GLOBAL STATE
+    // -------------------------------------------------------------
+    const state = {
+      trickyWordIds: getStoredIdSet(STORAGE_KEY),
+      masteredWordIds: getStoredIdSet(MASTERED_STORAGE_KEY),
+      resetConfirmPending: false,
+      resetConfirmTimeout: null,
+      speechRate: 1.0,
+      testQueue: [],
+      currentTestIndex: 0,
+      score: 0,
+      // Test on-screen letter bank state
+      testTiles: [],
+      testSelectedTileIds: [],
+      
+      // Coach state
+      coachWord: null,
+      coachTypedInput: "",
+      opt1TargetChars: [],
+      opt1CurrentPos: 0,
+      opt1WrongTapsOnCurrent: 0,
+      opt1Tiles: [],
+      
+      // Study state
+      studyCategory: 'all'
+    };
+
+    // -------------------------------------------------------------
+    // WEB SPEECH & SOUND EFFECTS HELPERS
+    // -------------------------------------------------------------
+    window.toggleSpeed = function() {
+      state.speechRate = state.speechRate === 1.0 ? 0.7 : 1.0;
+      const iconEl = document.getElementById('speedIcon');
+      const textEl = document.getElementById('speedText');
+      if (iconEl) iconEl.textContent = state.speechRate === 1.0 ? '🐇' : '🐢';
+      if (textEl) textEl.textContent = state.speechRate === 1.0 ? '1.0x' : '0.7x';
+    };
+
+    function playAudio(text) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = state.speechRate;
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (e) {
+        // Ignore speech synthesis errors on unsupported browsers
+      }
+    }
+
+    window.playCurrentWordAudio = function() {
+      const item = state.testQueue[state.currentTestIndex];
+      if (item) playAudio(item.word);
+    };
+
+    window.playCoachAudio = function() {
+      if (state.coachWord) playAudio(state.coachWord.word);
+    };
+
+    function playPopSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    function playGentleBoing() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.17);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.17);
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------
+    // SCREEN & NAVIGATION MANAGEMENT
+    // -------------------------------------------------------------
+    function hideAllScreens() {
+      ['screen-home', 'screen-test', 'screen-coach', 'screen-results', 'screen-study', 'screen-tricky'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    window.switchTab = function(tabName) {
+      if (state.audioTimeoutId) {
+        clearTimeout(state.audioTimeoutId);
+        state.audioTimeoutId = null;
+      }
+      hideAllScreens();
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      ['home', 'study', 'tricky'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          btn.className = t === tabName
+            ? "flex-1 py-1.5 flex flex-col items-center justify-center text-sky-600 font-bold rounded-xl"
+            : "flex-1 py-1.5 flex flex-col items-center justify-center text-slate-400 font-semibold rounded-xl";
+        }
+      });
+
+      if (tabName === 'home') {
+        document.getElementById('screen-home').classList.remove('hidden');
+        window.updateProgressUI();
+      } else if (tabName === 'study') {
+        document.getElementById('screen-study').classList.remove('hidden');
+        window.renderStudyList();
+      } else if (tabName === 'tricky') {
+        document.getElementById('screen-tricky').classList.remove('hidden');
+        window.renderTrickyList();
+      }
+    };
+
+    window.updateProgressUI = function() {
+      const trickyCount = state.trickyWordIds.size;
+      const masteredCount = state.masteredWordIds.size;
+      const totalWords = VOCAB_DATABASE.length;
+      const remainingUnmastered = totalWords - masteredCount;
+
+      const navCountEl = document.getElementById('navTrickyCount');
+      const homeSubEl = document.getElementById('homeTrickySubtitle');
+      const masteredCountEl = document.getElementById('homeMasteredCount');
+      const masteredBarEl = document.getElementById('homeMasteredBar');
+      const quick20SubEl = document.getElementById('homeQuick20Subtitle');
+
+      if (navCountEl) navCountEl.textContent = trickyCount;
+      if (homeSubEl) {
+        homeSubEl.textContent = trickyCount === 0
+          ? "No starred words yet — great job!"
+          : `${trickyCount} starred word${trickyCount > 1 ? 's' : ''} to review`;
+      }
+      if (masteredCountEl) masteredCountEl.textContent = masteredCount;
+      if (masteredBarEl) {
+        masteredBarEl.style.width = `${Math.round((masteredCount / totalWords) * 100)}%`;
+      }
+      if (quick20SubEl) {
+        quick20SubEl.textContent = remainingUnmastered > 0
+          ? `${remainingUnmastered} unmastered words left to learn`
+          : "All 52 mastered! Reviewing all words";
+      }
+    };
+
+    window.handleResetProgress = function() {
+      const btn = document.getElementById('homeResetBtn');
+      if (!btn) return;
+
+      if (!state.resetConfirmPending) {
+        state.resetConfirmPending = true;
+        btn.textContent = "Tap again to confirm!";
+        btn.className = "px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-bold shadow-2xs animate-pulse transition";
+
+        if (state.resetConfirmTimeout) clearTimeout(state.resetConfirmTimeout);
+        state.resetConfirmTimeout = setTimeout(() => {
+          state.resetConfirmPending = false;
+          btn.textContent = "Reset Progress";
+          btn.className = "px-2 py-0.5 rounded-md bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[10px] font-bold transition";
+        }, 3500);
+      } else {
+        if (state.resetConfirmTimeout) clearTimeout(state.resetConfirmTimeout);
+        state.resetConfirmPending = false;
+        state.trickyWordIds.clear();
+        state.masteredWordIds.clear();
+        saveAllProgress();
+        playPopSound();
+
+        btn.textContent = "Progress Reset ✓";
+        btn.className = "px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-bold transition";
+        window.updateProgressUI();
+
+        setTimeout(() => {
+          btn.textContent = "Reset Progress";
+          btn.className = "px-2 py-0.5 rounded-md bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[10px] font-bold transition";
+        }, 1800);
+      }
+    };
+
+    // -------------------------------------------------------------
+    // TEST ENGINE & ANSWER CHECKING (SMART ROTATION)
+    // -------------------------------------------------------------
+    window.startTest = function(mode) {
+      let pool = [];
+      if (mode === 'quick20') {
+        // Priority 1: Starred Tricky words
+        const trickyPool = VOCAB_DATABASE.filter(w => state.trickyWordIds.has(w.id))
+          .sort(() => 0.5 - Math.random());
+        // Priority 2: Unmastered words not already in trickyPool
+        const unmasteredPool = VOCAB_DATABASE.filter(w => !state.trickyWordIds.has(w.id) && !state.masteredWordIds.has(w.id))
+          .sort(() => 0.5 - Math.random());
+        // Priority 3: Already mastered words (filler if < 20 remain)
+        const masteredPool = VOCAB_DATABASE.filter(w => !state.trickyWordIds.has(w.id) && state.masteredWordIds.has(w.id))
+          .sort(() => 0.5 - Math.random());
+
+        pool = [...trickyPool, ...unmasteredPool, ...masteredPool].slice(0, 20)
+          .sort(() => 0.5 - Math.random());
+      } else if (mode === 'all52') {
+        pool = [...VOCAB_DATABASE].sort(() => 0.5 - Math.random());
+      } else if (mode === 'tricky') {
+        pool = VOCAB_DATABASE.filter(w => state.trickyWordIds.has(w.id));
+        if (pool.length === 0) {
+          window.switchTab('tricky');
+          return;
+        }
+        pool = pool.sort(() => 0.5 - Math.random());
+      }
+
+      state.testQueue = pool;
+      state.currentTestIndex = 0;
+      state.score = 0;
+      state.stars = 0;
+      state.sessionResults = [];
+
+      hideAllScreens();
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('screen-test').classList.remove('hidden');
+
+      renderCurrentTestQuestion(false);
+    };
+
+    window.exitTestToHome = function() {
+      if (state.audioTimeoutId) {
+        clearTimeout(state.audioTimeoutId);
+        state.audioTimeoutId = null;
+      }
+      window.switchTab('home');
+    };
+
+    function renderCurrentTestQuestion(withDelay = false) {
+      if (state.currentTestIndex >= state.testQueue.length) {
+        finishTestSession();
+        return;
+      }
+
+      const item = state.testQueue[state.currentTestIndex];
+      const total = state.testQueue.length;
+      const currentNum = state.currentTestIndex + 1;
+
+      document.getElementById('testCurrentIdx').textContent = currentNum;
+      document.getElementById('testTotalCount').textContent = total;
+      document.getElementById('testStars').textContent = state.stars;
+      document.getElementById('testProgressBar').style.width = `${Math.round((currentNum / total) * 100)}%`;
+
+      const catLabels = {
+        part1: 'Unit 3 • Animal World',
+        part2: 'Part 2 • Opposites',
+        part3: 'Part 3 • Story Keywords'
+      };
+      document.getElementById('wordCategoryTag').textContent = catLabels[item.part] || 'Dictation';
+      document.getElementById('testChinesePrompt').textContent = item.zh;
+
+      const displayBox = document.getElementById('testInputDisplayBox');
+      if (displayBox) {
+        displayBox.classList.remove('border-emerald-400', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+      }
+      initTestLetterBank(item.word);
+
+      if (state.audioTimeoutId) clearTimeout(state.audioTimeoutId);
+      if (withDelay) {
+        state.audioTimeoutId = setTimeout(() => {
+          playAudio(item.word);
+        }, 1200);
+      } else {
+        playAudio(item.word);
+      }
+    }
+
+    function initTestLetterBank(word) {
+      const chars = word.split('');
+      const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+      const decoyCount = word.length <= 4 ? 4 : word.length <= 7 ? 3 : 2;
+      const allChars = [...chars];
+
+      for (let i = 0; i < decoyCount; i++) {
+        const randChar = alphabet[Math.floor(Math.random() * alphabet.length)];
+        allChars.push(randChar);
+      }
+
+      state.testTiles = allChars
+        .map((ch, idx) => ({ id: idx, char: ch }))
+        .sort(() => 0.5 - Math.random());
+      state.testSelectedTileIds = [];
+      renderTestLetterBankUI();
+    }
+
+    function renderTestLetterBankUI() {
+      const builtEl = document.getElementById('testBuiltDisplay');
+      const bankEl = document.getElementById('testLetterBank');
+      if (!builtEl || !bankEl) return;
+
+      if (state.testSelectedTileIds.length === 0) {
+        builtEl.innerHTML = '<span class="text-xs font-sans font-semibold text-slate-400 tracking-normal">Tap letters below to spell...</span>';
+      } else {
+        const builtWord = state.testSelectedTileIds
+          .map(id => {
+            const tile = state.testTiles.find(t => t.id === id);
+            return tile ? (tile.char === ' ' ? '␣' : tile.char) : '';
+          })
+          .join('');
+        builtEl.textContent = builtWord;
+      }
+
+      bankEl.innerHTML = '';
+      state.testTiles.forEach(tile => {
+        const isUsed = state.testSelectedTileIds.includes(tile.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isUsed;
+        btn.textContent = tile.char === ' ' ? '␣' : tile.char;
+        btn.className = isUsed
+          ? 'min-w-[36px] h-10 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-300 font-bold text-base opacity-40 cursor-default'
+          : 'min-w-[36px] h-10 px-2.5 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-900 font-extrabold text-base shadow-2xs active:scale-90 transition';
+        btn.onclick = () => window.tapTestLetterTile(tile.id);
+        bankEl.appendChild(btn);
+      });
+    }
+
+    window.tapTestLetterTile = function(tileId) {
+      if (state.testSelectedTileIds.includes(tileId)) return;
+      playPopSound();
+      state.testSelectedTileIds.push(tileId);
+      renderTestLetterBankUI();
+    };
+
+    window.backspaceTestLetter = function() {
+      if (state.testSelectedTileIds.length === 0) return;
+      state.testSelectedTileIds.pop();
+      renderTestLetterBankUI();
+    };
+
+    window.clearInput = function() {
+      state.testSelectedTileIds = [];
+      renderTestLetterBankUI();
+    };
+
+    window.checkAnswer = function() {
+      const item = state.testQueue[state.currentTestIndex];
+      if (!item) return;
+
+      const typed = state.testSelectedTileIds
+        .map(id => {
+          const tile = state.testTiles.find(t => t.id === id);
+          return tile ? tile.char : '';
+        })
+        .join('')
+        .trim();
+
+      const displayBox = document.getElementById('testInputDisplayBox');
+      if (!typed) {
+        if (displayBox) {
+          displayBox.classList.remove('animate-shake');
+          void displayBox.offsetWidth;
+          displayBox.classList.add('animate-shake');
+        }
+        return;
+      }
+
+      const isCorrect = typed.toLowerCase() === item.word.toLowerCase();
+      if (isCorrect) {
+        playPopSound();
+        state.score++;
+        state.stars++;
+        state.sessionResults.push({ wordObj: item, correctFirstTry: true });
+
+        // Auto-save word as Mastered & clear from Tricky list if spelled accurately
+        state.masteredWordIds.add(item.id);
+        state.trickyWordIds.delete(item.id);
+        saveAllProgress();
+        window.updateProgressUI();
+
+        if (displayBox) displayBox.classList.add('border-emerald-400', 'bg-emerald-50');
+        playAudio('Great job!');
+
+        state.currentTestIndex++;
+        setTimeout(() => {
+          renderCurrentTestQuestion(true);
+        }, 650);
+      } else {
+        playGentleBoing();
+        state.sessionResults.push({ wordObj: item, correctFirstTry: false });
+        state.trickyWordIds.add(item.id);
+        state.masteredWordIds.delete(item.id);
+        saveAllProgress();
+        window.updateProgressUI();
+
+        openMemoryCoach(item, typed);
+      }
+    };
+
+    // -------------------------------------------------------------
+    // 2-STEP MEMORY COACH
+    // -------------------------------------------------------------
+    function openMemoryCoach(wordObj, typedWrong) {
+      state.coachWord = wordObj;
+      state.coachTypedInput = typedWrong;
+
+      document.getElementById('screen-coach').classList.remove('hidden');
+      window.advanceCoachStep(1);
+    }
+
+    window.advanceCoachStep = function(step) {
+      document.getElementById('coachStepBadge').textContent = `Step ${step} of 2`;
+      document.getElementById('coachStep1').classList.add('hidden');
+      document.getElementById('coachStep2').classList.add('hidden');
+      const escapeBtn = document.getElementById('coachEscapeBtn');
+
+      if (step === 1) {
+        document.getElementById('coachStep1').classList.remove('hidden');
+        if (escapeBtn) {
+          escapeBtn.classList.remove('hidden');
+          escapeBtn.textContent = "Skip Practice & Move On →";
+        }
+        document.getElementById('coachYourInput').textContent = state.coachTypedInput;
+        document.getElementById('coachTargetWord').textContent = state.coachWord.word;
+
+        const sylContainer = document.getElementById('coachSyllablesDisplay');
+        sylContainer.innerHTML = '';
+        state.coachWord.syllables.forEach((syl, idx) => {
+          const pill = document.createElement('span');
+          pill.className = "px-3 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 font-extrabold text-base shadow-2xs";
+          pill.textContent = syl;
+          sylContainer.appendChild(pill);
+          if (idx < state.coachWord.syllables.length - 1) {
+            const dot = document.createElement('span');
+            dot.className = "text-sky-400 font-bold self-center";
+            dot.textContent = "·";
+            sylContainer.appendChild(dot);
+          }
+        });
+
+        window.playCoachAudio();
+      } else if (step === 2) {
+        document.getElementById('coachStep2').classList.remove('hidden');
+        if (escapeBtn) {
+          escapeBtn.classList.remove('hidden');
+          escapeBtn.textContent = "Show Answer & Move On →";
+        }
+        document.getElementById('coachStep2Chinese').textContent = state.coachWord.zh;
+        document.getElementById('coachStep2FinishedBox').classList.add('hidden');
+        document.getElementById('coachOpt1Container').classList.remove('hidden');
+
+        initOption1Puzzle();
+      }
+    };
+
+    // ==================== TAP-TO-BUILD WITH GENTLE BOUNCE-BACK ====================
+    function initOption1Puzzle() {
+      const targetWord = state.coachWord.word;
+      state.opt1TargetChars = targetWord.split('');
+      state.opt1CurrentPos = 0;
+      state.opt1WrongTapsOnCurrent = 0;
+
+      // Auto-advance if first char is space or hyphen
+      while (state.opt1CurrentPos < state.opt1TargetChars.length && 
+            (state.opt1TargetChars[state.opt1CurrentPos] === ' ' || state.opt1TargetChars[state.opt1CurrentPos] === '-')) {
+        state.opt1CurrentPos++;
+      }
+
+      const tiles = [];
+      state.opt1TargetChars.forEach((ch, idx) => {
+        if (ch !== ' ' && ch !== '-') {
+          tiles.push({ id: idx, char: ch, used: false });
+        }
+      });
+
+      // Shuffle tiles
+      state.opt1Tiles = tiles.sort(() => 0.5 - Math.random());
+      document.getElementById('opt1Feedback').textContent = "";
+      renderOption1UI();
+    }
+
+    function renderOption1UI() {
+      const slotsContainer = document.getElementById('opt1SlotsContainer');
+      slotsContainer.innerHTML = "";
+
+      state.opt1TargetChars.forEach((ch, idx) => {
+        const slot = document.createElement('div');
+        if (ch === ' ' || ch === '-') {
+          slot.className = "w-5 h-10 flex items-center justify-center font-bold text-slate-400 text-lg";
+          slot.textContent = ch === ' ' ? ' ' : '-';
+        } else if (idx < state.opt1CurrentPos) {
+          slot.className = "w-8 h-10 rounded-xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-extrabold text-lg flex items-center justify-center shadow-2xs";
+          slot.textContent = ch;
+        } else if (idx === state.opt1CurrentPos) {
+          slot.className = "w-8 h-10 rounded-xl bg-white border-2 border-sky-500 text-sky-400 font-extrabold text-lg flex items-center justify-center animate-pulse";
+          slot.textContent = "_";
+        } else {
+          slot.className = "w-8 h-10 rounded-xl bg-white/70 border border-slate-200 text-slate-300 font-bold text-lg flex items-center justify-center";
+          slot.textContent = "·";
+        }
+        slotsContainer.appendChild(slot);
+      });
+
+      const bankContainer = document.getElementById('opt1TileBank');
+      bankContainer.innerHTML = "";
+
+      const expectedChar = state.opt1TargetChars[state.opt1CurrentPos] || "";
+      const highlightHint = state.opt1WrongTapsOnCurrent >= 2;
+
+      state.opt1Tiles.forEach(tile => {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.id = `opt1-tile-${tile.id}`;
+
+        if (tile.used) {
+          btn.className = "min-w-[40px] h-11 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-300 font-bold text-lg opacity-40 cursor-default";
+          btn.disabled = true;
+          btn.textContent = tile.char;
+        } else {
+          const isHintMatch = highlightHint && tile.char.toLowerCase() === expectedChar.toLowerCase();
+          btn.className = isHintMatch
+            ? "min-w-[40px] h-11 px-3 rounded-xl bg-amber-200 border-2 border-amber-500 text-amber-950 font-extrabold text-lg shadow-md animate-bounce transition"
+            : "min-w-[40px] h-11 px-3 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-900 font-extrabold text-lg shadow-xs active:scale-90 transition";
+          btn.textContent = tile.char;
+          btn.onclick = () => handleOption1TileTap(tile.id);
+        }
+        bankContainer.appendChild(btn);
+      });
+    }
+
+    function handleOption1TileTap(tileId) {
+      const tile = state.opt1Tiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      const expectedChar = state.opt1TargetChars[state.opt1CurrentPos];
+      if (tile.char.toLowerCase() === expectedChar.toLowerCase()) {
+        // Correct next letter!
+        playPopSound();
+        tile.used = true;
+        state.opt1CurrentPos++;
+        state.opt1WrongTapsOnCurrent = 0;
+        document.getElementById('opt1Feedback').textContent = "";
+
+        while (state.opt1CurrentPos < state.opt1TargetChars.length && 
+              (state.opt1TargetChars[state.opt1CurrentPos] === ' ' || state.opt1TargetChars[state.opt1CurrentPos] === '-')) {
+          state.opt1CurrentPos++;
+        }
+
+        if (state.opt1CurrentPos >= state.opt1TargetChars.length) {
+          // Completed full word!
+          showRevealedAnswerCard("Great job! You built the word!");
+        } else {
+          renderOption1UI();
+        }
+      } else {
+        // Gentle bounce-back!
+        playGentleBoing();
+        state.opt1WrongTapsOnCurrent++;
+        const btnEl = document.getElementById(`opt1-tile-${tileId}`);
+        if (btnEl) {
+          btnEl.classList.remove('animate-shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50', 'text-rose-700');
+        }
+        document.getElementById('opt1Feedback').textContent = 
+          state.opt1WrongTapsOnCurrent >= 2 
+            ? `Hint: Tap the glowing gold "${expectedChar}" tile!` 
+            : `Not "${tile.char}" — try another letter!`;
+
+        if (state.opt1WrongTapsOnCurrent === 2) {
+          renderOption1UI();
+        }
+      }
+    }
+
+    function showRevealedAnswerCard(titleText = "Correct Spelling") {
+      document.getElementById('coachOpt1Container').classList.add('hidden');
+      
+      const escapeBtn = document.getElementById('coachEscapeBtn');
+      if (escapeBtn) escapeBtn.classList.add('hidden');
+
+      document.getElementById('coachFinishedTitle').textContent = titleText;
+      document.getElementById('coachStep2FinishedBox').classList.remove('hidden');
+      document.getElementById('coachStep2CorrectWordShow').textContent = state.coachWord.word;
+      window.playCoachAudio();
+    }
+
+    window.handleCoachEscape = function() {
+      const isStep2Visible = !document.getElementById('coachStep2').classList.contains('hidden');
+      const isFinishedBoxVisible = !document.getElementById('coachStep2FinishedBox').classList.contains('hidden');
+
+      if (isStep2Visible && !isFinishedBoxVisible) {
+        showRevealedAnswerCard("Correct Spelling");
+      } else {
+        window.skipCoachAndNext();
+      }
+    };
+
+    window.skipCoachAndNext = function() {
+      if (state.coachWord) {
+        state.trickyWordIds.add(state.coachWord.id);
+        state.masteredWordIds.delete(state.coachWord.id);
+        saveAllProgress();
+        window.updateProgressUI();
+      }
+
+      document.getElementById('screen-coach').classList.add('hidden');
+      state.currentTestIndex++;
+      renderCurrentTestQuestion(false);
+    };
+
+    // -------------------------------------------------------------
+    // SUMMARY & REVIEW LOGIC
+    // -------------------------------------------------------------
+    function finishTestSession() {
+      hideAllScreens();
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+
+      document.getElementById('resultScoreText').textContent = `${state.score} / ${state.testQueue.length}`;
+      document.getElementById('resultStarsText').textContent = `⭐ ${state.stars}`;
+
+      const missed = state.sessionResults.filter(r => !r.correctFirstTry);
+      const missedContainer = document.getElementById('resultMissedContainer');
+      const missedList = document.getElementById('resultMissedList');
+
+      if (missed.length > 0) {
+        missedContainer.classList.remove('hidden');
+        document.getElementById('resultMissedCount').textContent = missed.length;
+        missedList.innerHTML = "";
+        missed.forEach(item => {
+          const badge = document.createElement('span');
+          badge.className = "px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 text-xs font-bold";
+          badge.textContent = item.wordObj.word;
+          missedList.appendChild(badge);
+        });
+      } else {
+        missedContainer.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 52-WORD REFERENCE STUDY LIST & TRICKY WORDS LIST
+    // -------------------------------------------------------------
+    window.filterStudyList = function(category) {
+      state.studyCategory = category;
+      ['all', 'part1', 'part2', 'part3'].forEach(cat => {
+        const btn = document.getElementById(`filter-${cat}`);
+        if (btn) {
+          if (cat === category) {
+            btn.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500 text-white shrink-0";
+          } else {
+            btn.className = "px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-sky-200 shrink-0";
+          }
+        }
+      });
+      window.renderStudyList();
+    };
+
+    window.renderStudyList = function() {
+      const container = document.getElementById('studyWordsContainer');
+      container.innerHTML = "";
+
+      const list = state.studyCategory === 'all' 
+        ? VOCAB_DATABASE 
+        : VOCAB_DATABASE.filter(w => w.part === state.studyCategory);
+
+      list.forEach(item => {
+        const isTricky = state.trickyWordIds.has(item.id);
+        const isMastered = state.masteredWordIds.has(item.id);
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-3 border border-sky-200 flex items-center justify-between shadow-2xs";
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <button onclick="window.playWordById(${item.id})" class="w-10 h-10 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center text-base active:scale-90 transition shrink-0">
+              🔊
+            </button>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-800 text-base">${item.word}</span>
+                ${isMastered ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓ Mastered</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500">${item.zh} • <span class="text-sky-600 font-medium">${item.syllables.join('·')}</span></div>
+            </div>
+          </div>
+          <button onclick="window.toggleTrickyStar(${item.id})" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl active:scale-90 transition ${isTricky ? 'text-amber-400' : 'text-slate-200'}">
+            ★
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    };
+
+    window.renderTrickyList = function() {
+      const container = document.getElementById('trickyWordsContainer');
+      container.innerHTML = "";
+
+      const trickyList = VOCAB_DATABASE.filter(w => state.trickyWordIds.has(w.id));
+      const topBtn = document.getElementById('trickyPracticeTopBtn');
+
+      if (trickyList.length === 0) {
+        topBtn.classList.add('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 border-2 border-dashed border-sky-200 text-center space-y-2 mt-4">
+            <div class="text-4xl">🌟</div>
+            <div class="font-heading text-lg font-bold text-slate-700">All Clear!</div>
+            <p class="text-xs text-slate-500">Celine has no tricky words saved right now. Take a test or tap ★ in the Word List to add words!</p>
+          </div>
+        `;
+        return;
+      }
+
+      topBtn.classList.remove('hidden');
+      trickyList.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl p-3 border border-amber-200 flex items-center justify-between shadow-2xs";
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <button onclick="window.playWordById(${item.id})" class="w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center text-base active:scale-90 transition shrink-0">
+              🔊
+            </button>
+            <div>
+              <div class="font-bold text-slate-800 text-base">${item.word}</div>
+              <div class="text-xs text-slate-500">${item.zh}</div>
+            </div>
+          </div>
+          <button onclick="window.removeTrickyWord(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-xs font-bold transition">
+            Remove
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    };
+
+    window.playWordById = function(id) {
+      const found = VOCAB_DATABASE.find(w => w.id === id);
+      if (found) playAudio(found.word);
+    };
+
+    window.toggleTrickyStar = function(id) {
+      if (state.trickyWordIds.has(id)) {
+        state.trickyWordIds.delete(id);
+      } else {
+        state.trickyWordIds.add(id);
+        state.masteredWordIds.delete(id);
+      }
+      saveAllProgress();
+      window.updateProgressUI();
+      window.renderStudyList();
+    };
+
+    window.removeTrickyWord = function(id) {
+      state.trickyWordIds.delete(id);
+      saveAllProgress();
+      window.updateProgressUI();
+      window.renderTrickyList();
+    };
+
+    // -------------------------------------------------------------
+    // INITIALIZATION ON LOAD
+    // -------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', function() {
+      window.updateProgressUI();
+    });
+  </script>
+</body>
+</html>
