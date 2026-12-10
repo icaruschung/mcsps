@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MCSPS P3C Dictation - 《坐玻璃底船看珊瑚》 (v13 HK EDB Patch)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HanziWriter v3.5 for Authentic Make Me a Hanzi Vector Stroke Order & Direction -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sky-bg: #eef7ff;
+      --sky-card: #ffffff;
+      --sky-soft: #dff0ff;
+      --sky-border: #bae0ff;
+      --sky-primary: #3b9eff;
+      --sky-deep: #1d74d8;
+      --pink-accent: #ff8fb8;
+      --gold-accent: #f59e0b;
+      --ink-main: #1e3a5f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #d8eeff 0%, #f4faff 55%, #e6f4ff 100%);
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-main);
+      user-select: none;
+    }
+
+    /* KaiTi / BiauKai font stack for authentic Traditional Chinese school stroke forms */
+    .font-kaiti {
+      font-family: 'BiauKai', 'DFKai-SB', 'KaiTi', 'STKaiti', '標楷體', 'Noto Sans TC', serif;
+    }
+
+    /* Ensure buttons and nested icons never swallow touch events */
+    button, [data-action] {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    button > *, [data-action] > * {
+      pointer-events: none;
+    }
+
+    /* Gentle shake animation for wrong tile tap */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .animate-float {
+      animation: floatCloud 3.2s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbar only inside modal list */
+    .modal-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: #b7dcff;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+  <!-- Main Mobile-First Container (Max 420px, 100dvh, zero page scroll) -->
+  <div id="app" class="relative w-full max-w-[420px] h-[100dvh] bg-[#f6fbff] sm:rounded-[28px] sm:h-[96dvh] sm:border-2 sm:border-[#bfe2ff] shadow-xl flex flex-col overflow-hidden">
+    <!-- App content rendered dynamically here -->
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MCSPS P3C Chinese Dictation App — 《坐玻璃底船看珊瑚》 (v13 HK EDB Patch)
+     * - Option A: HK_EDB_STROKE_OVERRIDES Hook + Official HK EDB Lookup Link
+     * - Complete 32-Item Curriculum (29 Words incl. 19 Sheet Items + 3 Sentences)
+     * - Bilingual Traditional Chinese + English Meanings
+     * - Step 1 Smart Distractor Character & Phrase Bank
+     * - Cantonese (zh-HK) Web Speech API + Device Voice Picker Modal
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. SAFE LOCALSTORAGE HELPERS
+    // -------------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      STATE: 'mcsps_p3c_v13_state',
+      HW_CACHE: 'mcsps_p3c_hw_cache_v13'
+    };
+
+    function safeGetJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. HK EDB STROKE ORDER PATCH HOOK (OPTION A) & RADICAL / DISTRACTOR MAPS
+    // -------------------------------------------------------------------------
+    /**
+     * HK_EDB_STROKE_OVERRIDES:
+     * Reorders `strokes` and `medians` arrays from Make Me a Hanzi JSON
+     * to match Hong Kong Education Bureau (《香港小學學習字詞表》) stroke order
+     * rules whenever HK primary school stroke order differs from Mainland/TW data.
+     * Example: In HK EDB standard, '王' / '王'-radical characters write
+     * Horizontal -> Horizontal -> Vertical -> Bottom Horizontal ([0, 1, 2, 3]),
+     * whereas some datasets write Horizontal -> Vertical -> Horizontal -> Horizontal.
+     * You can add any character's 0-based index permutation array here anytime.
+     */
+    const HK_EDB_STROKE_OVERRIDES = {
+      // Example permutation entries (0-based stroke index order for HK EDB standard):
+      // '方': [0, 1, 3, 2], // 點、橫、撇、橫折鉤 (HK EDB standard)
+      // '王': [0, 1, 2, 3], // 橫、橫、豎、橫
+    };
+
+    function applyHkEdbStrokePatch(char, rawData) {
+      if (!rawData || !Array.isArray(rawData.strokes) || !Array.isArray(rawData.medians)) {
+        return rawData;
+      }
+      const order = HK_EDB_STROKE_OVERRIDES[char];
+      if (!Array.isArray(order) || order.length !== rawData.strokes.length) {
+        return rawData;
+      }
+      const isValidPerm = order.every(idx => Number.isInteger(idx) && idx >= 0 && idx < rawData.strokes.length);
+      if (!isValidPerm) return rawData;
+
+      return {
+        ...rawData,
+        strokes: order.map(i => rawData.strokes[i]),
+        medians: order.map(i => rawData.medians[i]),
+        hkPatched: true
+      };
+    }
+
+    const RADICAL_MAP = {
+      '玻': [{ p: '王', c: '#2563eb' }, { p: '皮', c: '#e11d48' }],
+      '璃': [{ p: '王', c: '#2563eb' }, { p: '离', c: '#059669' }],
+      '透': [{ p: '秀', c: '#059669' }, { p: '辶', c: '#2563eb' }],
+      '明': [{ p: '日', c: '#e11d48' }, { p: '月', c: '#2563eb' }],
+      '碼': [{ p: '石', c: '#2563eb' }, { p: '馬', c: '#e11d48' }],
+      '頭': [{ p: '豆', c: '#059669' }, { p: '頁', c: '#2563eb' }],
+      '珊': [{ p: '王', c: '#2563eb' }, { p: '冊', c: '#d97706' }],
+      '瑚': [{ p: '王', c: '#2563eb' }, { p: '古', c: '#059669' }, { p: '月', c: '#7c3aed' }],
+      '驚': [{ p: '敬', c: '#059669' }, { p: '攵', c: '#d97706' }, { p: '馬', c: '#e11d48' }],
+      '歎': [{ p: '𦰩', c: '#d97706' }, { p: '欠', c: '#2563eb' }],
+      '色': [{ p: '⺈', c: '#e11d48' }, { p: '巴', c: '#2563eb' }],
+      '彩': [{ p: '采', c: '#059669' }, { p: '彡', c: '#2563eb' }],
+      '觸': [{ p: '角', c: '#2563eb' }, { p: '蜀', c: '#e11d48' }],
+      '手': [{ p: '㇒', c: '#059669' }, { p: '二', c: '#2563eb' }, { p: '亅', c: '#e11d48' }],
+      '珍': [{ p: '王', c: '#2563eb' }, { p: '㐱', c: '#d97706' }],
+      '稀': [{ p: '禾', c: '#059669' }, { p: '希', c: '#7c3aed' }],
+      '低': [{ p: '亻', c: '#2563eb' }, { p: '氐', c: '#059669' }],
+      '沉': [{ p: '氵', c: '#2563eb' }, { p: '冘', c: '#7c3aed' }],
+      '修': [{ p: '攸', c: '#2563eb' }, { p: '彡', c: '#059669' }],
+      '剪': [{ p: '前', c: '#2563eb' }, { p: '刀', c: '#e11d48' }],
+      '船': [{ p: '舟', c: '#2563eb' }, { p: '㕣', c: '#059669' }],
+      '艙': [{ p: '舟', c: '#2563eb' }, { p: '倉', c: '#d97706' }],
+      '欣': [{ p: '斤', c: '#2563eb' }, { p: '欠', c: '#059669' }],
+      '賞': [{ p: '尚', c: '#059669' }, { p: '貝', c: '#d97706' }],
+      '奇': [{ p: '大', c: '#2563eb' }, { p: '可', c: '#059669' }],
+      '特': [{ p: '牜', c: '#059669' }, { p: '寺', c: '#2563eb' }],
+      '鮮': [{ p: '魚', c: '#2563eb' }, { p: '羊', c: '#059669' }],
+      '豔': [{ p: '豐', c: '#e11d48' }, { p: '色', c: '#2563eb' }],
+      '麗': [{ p: '丽', c: '#059669' }, { p: '鹿', c: '#d97706' }],
+      '搖': [{ p: '扌', c: '#2563eb' }, { p: '䍃', c: '#059669' }],
+      '晃': [{ p: '日', c: '#e11d48' }, { p: '光', c: '#2563eb' }],
+      '海': [{ p: '氵', c: '#2563eb' }, { p: '每', c: '#059669' }],
+      '底': [{ p: '广', c: '#2563eb' }, { p: '氐', c: '#059669' }],
+      '保': [{ p: '亻', c: '#2563eb' }, { p: '呆', c: '#059669' }],
+      '護': [{ p: '言', c: '#2563eb' }, { p: '蒦', c: '#059669' }],
+      '惹': [{ p: '若', c: '#059669' }, { p: '心', c: '#e11d48' }],
+      '來': [{ p: '木', c: '#059669' }, { p: '人人', c: '#2563eb' }],
+      '悄': [{ p: '忄', c: '#e11d48' }, { p: '肖', c: '#2563eb' }],
+      '話': [{ p: '言', c: '#2563eb' }, { p: '舌', c: '#059669' }],
+      '樹': [{ p: '木', c: '#059669' }, { p: '尌', c: '#d97706' }],
+      '叢': [{ p: '丵', c: '#059669' }, { p: '取', c: '#2563eb' }],
+      '否': [{ p: '不', c: '#e11d48' }, { p: '口', c: '#2563eb' }],
+      '則': [{ p: '貝', c: '#d97706' }, { p: '刂', c: '#2563eb' }],
+      '觀': [{ p: '雚', c: '#059669' }, { p: '見', c: '#2563eb' }],
+      '光': [{ p: '⺌', c: '#d97706' }, { p: '兀', c: '#2563eb' }],
+      '怪': [{ p: '忄', c: '#e11d48' }, { p: '圣', c: '#059669' }],
+      '不': [{ p: '一', c: '#2563eb' }, { p: '小', c: '#059669' }],
+      '得': [{ p: '彳', c: '#2563eb' }, { p: '旦', c: '#d97706' }, { p: '寸', c: '#e11d48' }],
+      '中': [{ p: '口', c: '#2563eb' }, { p: '丨', c: '#e11d48' }],
+      '華': [{ p: '艹', c: '#059669' }, { p: '垂', c: '#d97706' }],
+      '扁': [{ p: '戶', c: '#2563eb' }, { p: '冊', c: '#d97706' }],
+      '腦': [{ p: '月', c: '#e11d48' }, { p: '巛', c: '#2563eb' }, { p: '囟', c: '#059669' }],
+      '西': [{ p: '一', c: '#2563eb' }, { p: '覀', c: '#059669' }],
+      '貢': [{ p: '工', c: '#2563eb' }, { p: '貝', c: '#d97706' }],
+      '下': [{ p: '一', c: '#2563eb' }, { p: '卜', c: '#e11d48' }],
+      '灣': [{ p: '氵', c: '#2563eb' }, { p: '彎', c: '#e11d48' }],
+      '製': [{ p: '制', c: '#2563eb' }, { p: '衣', c: '#e11d48' }],
+      '成': [{ p: '戊', c: '#2563eb' }, { p: '𠃌', c: '#059669' }],
+      '這': [{ p: '言', c: '#e11d48' }, { p: '辶', c: '#2563eb' }],
+      '艘': [{ p: '舟', c: '#2563eb' }, { p: '叟', c: '#d97706' }],
+      '是': [{ p: '日', c: '#e11d48' }, { p: '疋', c: '#2563eb' }],
+      '用': [{ p: '冂', c: '#2563eb' }, { p: '丰', c: '#059669' }],
+      '的': [{ p: '白', c: '#2563eb' }, { p: '勺', c: '#059669' }],
+      '形': [{ p: '开', c: '#2563eb' }, { p: '彡', c: '#059669' }],
+      '態': [{ p: '能', c: '#2563eb' }, { p: '心', c: '#e11d48' }],
+      '各': [{ p: '夂', c: '#059669' }, { p: '口', c: '#2563eb' }],
+      '異': [{ p: '田', c: '#d97706' }, { p: '共', c: '#2563eb' }],
+      '我': [{ p: '手', c: '#059669' }, { p: '戈', c: '#e11d48' }],
+      '們': [{ p: '亻', c: '#2563eb' }, { p: '門', c: '#059669' }],
+      '要': [{ p: '覀', c: '#2563eb' }, { p: '女', c: '#e11d48' }],
+      '好': [{ p: '女', c: '#e11d48' }, { p: '子', c: '#2563eb' }],
+      '洋': [{ p: '氵', c: '#2563eb' }, { p: '羊', c: '#059669' }],
+      '生': [{ p: '丿', c: '#059669' }, { p: '土', c: '#2563eb' }],
+      '物': [{ p: '牜', c: '#059669' }, { p: '勿', c: '#2563eb' }]
+    };
+
+    const DISTRACTOR_MAP = {
+      '玻璃': ['波', '坡', '離', '披'],
+      '透明': ['秀', '誘', '朋', '朗'],
+      '碼頭': ['媽', '螞', '頂', '領'],
+      '驚歎': ['敬', '警', '嘆', '難'],
+      '色彩': ['巴', '採', '菜', '形'],
+      '豔麗': ['豐', '色', '鹿', '灑'],
+      '觸手': ['角', '獨', '毛', '乎'],
+      '珍稀': ['診', '趁', '希', '看'],
+      '低沉': ['底', '紙', '枕', '洗'],
+      '修剪': ['條', '循', '前', '煎'],
+      '珊瑚': ['刪', '胡', '湖', '班'],
+      '船艙': ['沿', '般', '倉', '槍'],
+      '欣賞': ['斤', '歡', '常', '當'],
+      '奇特': ['可', '椅', '寺', '持'],
+      '鮮豔': ['魚', '羊', '豐', '色'],
+      '搖晃': ['遙', '謠', '光', '荒'],
+      '海底': ['每', '梅', '低', '紙'],
+      '保護': ['呆', '寶', '獲', '雀'],
+      '惹來': ['若', '苦', '夾', '米'],
+      '悄悄話': ['消', '梢', '活', '甜'],
+      '樹叢': ['村', '對', '取', '眾'],
+      '否則': ['不', '古', '側', '測'],
+      '觀光': ['歡', '勸', '先', '元'],
+      '怪不得': ['聖', '經', '德', '待'],
+      '中華扁腦': ['垂', '葉', '編', '惱'],
+      '西貢': ['四', '要', '工', '員'],
+      '海下灣': ['梅', '每', '彎', '變'],
+      '製成': ['制', '裂', '城', '盛'],
+      '這艘': ['過', '迎', '搜', '瘦']
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. COMPLETE 32-ITEM CURRICULUM (29 詞語 + 3 默句, Bilingual TC + English)
+    // -------------------------------------------------------------------------
+    const CURRICULUM = [
+      // --- 18 Core Chapter Words (8 shared with handwritten sheets tagged sheet19: true) ---
+      { id: 'w01', type: 'word', sheet19: true, text: '玻璃', en: 'glass', meaning: 'glass（透明硬質材料，船底用玻璃製成方便看海底。）', note: '兩字都是「王」字旁，留意「璃」右邊是「离」而非「離」。' },
+      { id: 'w02', type: 'word', sheet19: true, text: '透明', en: 'transparent', meaning: 'transparent（光線可以穿過，能看清另一邊的物體。）', note: '「透」先寫「秀」，最後寫「辶」。' },
+      { id: 'w03', type: 'word', sheet19: false, text: '碼頭', en: 'pier / wharf', meaning: 'pier / wharf（海邊供船隻停泊和乘客上落的地方。）', note: '「碼」是石字旁「石」+「馬」；「頭」右邊是「頁」。' },
+      { id: 'w04', type: 'word', sheet19: true, text: '驚歎', en: 'marvel / exclaim in admiration', meaning: 'marvel / exclaim（驚訝而讚歎。）', note: '「驚」上「敬」下「馬」；「歎」右邊是「欠」。' },
+      { id: 'w05', type: 'word', sheet19: false, text: '色彩', en: 'colors / hues', meaning: 'colors / hues（各種美麗的顏色。）', note: '「彩」左邊是「采」，右邊有三撇「彡」。' },
+      { id: 'w06', type: 'word', sheet19: true, text: '豔麗', en: 'gorgeous / vibrant', meaning: 'gorgeous / vibrant（色彩鮮明美麗。）', note: '「豔」左邊是「豐」、右邊是「色」；「麗」上面是「丽」。' },
+      { id: 'w07', type: 'word', sheet19: false, text: '觸手', en: 'tentacles', meaning: 'tentacles（海洋生物用來感覺或捕食的長條形器官。）', note: '「觸」左邊是「角」字旁，右邊是「蜀」。' },
+      { id: 'w08', type: 'word', sheet19: true, text: '珍稀', en: 'rare and precious', meaning: 'rare and precious（珍貴而稀少。）', note: '「珍」= 王+㐱；「稀」= 禾+希。' },
+      { id: 'w09', type: 'word', sheet19: true, text: '低沉', en: 'low and deep (voice)', meaning: 'low and deep（聲音壓得低而深沉。）', note: '「低」右邊「氐」下面有一點；「沉」是三點水。' },
+      { id: 'w10', type: 'word', sheet19: true, text: '修剪', en: 'trim / prune', meaning: 'trim / prune（用剪刀修飾剪裁，使整齊美觀。）', note: '「修」中間有一豎「丨」，右邊三撇「彡」；「剪」下面是「刀」。' },
+      { id: 'w11', type: 'word', sheet19: true, text: '珊瑚', en: 'coral', meaning: 'coral（生長在溫暖淺海中的海洋生物群體，形狀多姿多彩。）', note: '「珊」= 王+冊；「瑚」= 王+古+月。' },
+      { id: 'w12', type: 'word', sheet19: false, text: '船艙', en: 'ship cabin', meaning: 'ship cabin（船隻內部載人或裝貨的空間。）', note: '兩字都是「舟」字旁；「艙」右邊是「倉」。' },
+      { id: 'w13', type: 'word', sheet19: false, text: '欣賞', en: 'appreciate / admire', meaning: 'appreciate / admire（享受美好的事物，領略其中的趣味。）', note: '「欣」= 斤+欠；「賞」= 尚+貝。' },
+      { id: 'w14', type: 'word', sheet19: false, text: '奇特', en: 'unusual / peculiar', meaning: 'unusual / peculiar（奇怪而特別。）', note: '「奇」= 大+可；「特」牛字旁「牜」+「寺」。' },
+      { id: 'w15', type: 'word', sheet19: false, text: '鮮豔', en: 'bright and colorful', meaning: 'bright and colorful（色彩明亮而美麗。）', note: '「鮮」= 魚+羊；「豔」= 豐+色。' },
+      { id: 'w16', type: 'word', sheet19: false, text: '搖晃', en: 'sway / rock', meaning: 'sway / rock（左右擺動、晃動。）', note: '「搖」提手旁「扌」；「晃」上面是「日」、下面是「光」。' },
+      { id: 'w17', type: 'word', sheet19: false, text: '海底', en: 'seabed / ocean floor', meaning: 'seabed（海洋的底部。）', note: '「海」三點水+每；「底」下面有一點，別漏寫！' },
+      { id: 'w18', type: 'word', sheet19: false, text: '保護', en: 'protect', meaning: 'protect（愛護並使免受損害。）', note: '「保」亻+呆；「護」言字旁+蒦。' },
+
+      // --- 11 Additional Vocabulary Words from Celine's Handwritten Sheets (All sheet19: true) ---
+      { id: 'w19', type: 'word', sheet19: true, text: '惹來', en: 'attract / provoke', meaning: 'attract / provoke（招引、引起遊客的驚歎。）', note: '「惹」上面是「若」、下面是「心」。' },
+      { id: 'w20', type: 'word', sheet19: true, text: '悄悄話', en: 'whispered words', meaning: 'whispered words（低聲細語、不讓別人聽見的話。）', note: '「悄」是豎心旁「忄」+「肖」。' },
+      { id: 'w21', type: 'word', sheet19: true, text: '樹叢', en: 'thicket / bush cluster', meaning: 'thicket / cluster（茂密生長在一起的樹木或珊瑚群。）', note: '「叢」下面是一個「取」字。' },
+      { id: 'w22', type: 'word', sheet19: true, text: '否則', en: 'otherwise', meaning: 'otherwise（如果不是這樣，就會……。）', note: '「否」= 不+口；「則」= 貝+刂。' },
+      { id: 'w23', type: 'word', sheet19: true, text: '觀光', en: 'sightseeing', meaning: 'sightseeing（參觀遊覽各地的風景名勝。）', note: '「觀」左邊是「雚」、右邊是「見」。' },
+      { id: 'w24', type: 'word', sheet19: true, text: '怪不得', en: 'no wonder', meaning: 'no wonder（難怪、明白了原因後不再覺得奇怪。）', note: '「怪」= 忄+圣；「得」= 彳+旦+寸。' },
+      { id: 'w25', type: 'word', sheet19: true, text: '中華扁腦', en: 'Chinese brain coral', meaning: 'Chinese brain coral（一種形狀像大腦溝紋的珍貴石珊瑚。）', note: '「華」草字頭+垂；「扁」戶+冊；「腦」月字旁。' },
+      { id: 'w26', type: 'word', sheet19: true, text: '西貢', en: 'Sai Kung', meaning: 'Sai Kung（香港新界東部的海濱地區，有「香港後花園」之稱。）', note: '「貢」上面是「工」、下面是「貝」。' },
+      { id: 'w27', type: 'word', sheet19: true, text: '海下灣', en: 'Hoi Ha Wan', meaning: 'Hoi Ha Wan（位於西貢的海岸公園，以清澈海水和珊瑚群聞名。）', note: '「灣」筆畫較多：氵+ 彎（絲言絲+弓）。' },
+      { id: 'w28', type: 'word', sheet19: true, text: '製成', en: 'made of / manufactured into', meaning: 'made of（用材料加工造出來。）', note: '「製」上面是「制」、下面是「衣」。' },
+      { id: 'w29', type: 'word', sheet19: true, text: '這艘', en: 'this (vessel / boat)', meaning: 'this boat（量詞，用來計算船隻，如「這艘玻璃底船」。）', note: '「艘」左邊是「舟」字旁，右邊是「叟」。' },
+
+      // --- 3 Key Dictation Sentences (默句) ---
+      {
+        id: 's01',
+        type: 'sentence',
+        sheet19: false,
+        text: '船底是用透明的玻璃製成的。',
+        en: 'The bottom of the boat is made of transparent glass.',
+        chunks: ['船底', '是用', '透明的', '玻璃', '製成的'],
+        distractorChunks: ['海下灣', '船艙', '修剪'],
+        meaning: 'The bottom of the boat is made of transparent glass.（課文重點句一）',
+        note: '留意「船底」、「透明」、「玻璃」、「製成」的寫法。'
+      },
+      {
+        id: 's02',
+        type: 'sentence',
+        sheet19: false,
+        text: '海底的珊瑚色彩豔麗，形態各異。',
+        en: 'The corals on the seabed are vibrant in color and varied in shape.',
+        chunks: ['海底的', '珊瑚', '色彩', '豔麗', '形態', '各異'],
+        distractorChunks: ['觸手', '悄悄話', '低沉'],
+        meaning: 'The corals on the seabed are vibrant in color and varied in shape.（課文重點句二）',
+        note: '留意「海底」、「珊瑚」、「色彩」、「豔麗」、「形態」。'
+      },
+      {
+        id: 's03',
+        type: 'sentence',
+        sheet19: false,
+        text: '我們要好好保護珍稀的海洋生物。',
+        en: 'We must protect rare marine life well.',
+        chunks: ['我們要', '好好', '保護', '珍稀的', '海洋', '生物'],
+        distractorChunks: ['欣賞', '觀光', '樹叢'],
+        meaning: 'We must protect rare marine life well.（課文重點句三）',
+        note: '留意「保護」、「珍稀」、「海洋」。'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 4. APPLICATION STATE (Saved to localStorage 'mcsps_p3c_v13_state')
+    // -------------------------------------------------------------------------
+    const persisted = safeGetJSON(STORAGE_KEYS.STATE, {
+      trickyIds: [],
+      masteredIds: [],
+      speechRate: 1.0,
+      voiceURI: '',
+      penWidth: 4.5,
+      showOutline: true
+    });
+
+    const state = {
+      screen: 'home', // 'home' | 'practice'
+      mode: 'words29', // 'words29' | 'sheet19' | 'sentences3' | 'random10' | 'tricky' | 'single'
+      queue: [],
+      currentIndex: 0,
+      step: 1, // 1 = Tap-to-Build with Distractors, 2 = HanziWriter Vector Stroke Practice
+
+      trickyIds: new Set(persisted.trickyIds || []),
+      masteredIds: new Set(persisted.masteredIds || []),
+      hwCache: safeGetJSON(STORAGE_KEYS.HW_CACHE, {}),
+      prefs: {
+        speechRate: persisted.speechRate || 1.0,
+        voiceURI: persisted.voiceURI || '',
+        penWidth: persisted.penWidth || 4.5,
+        showOutline: persisted.showOutline !== undefined ? persisted.showOutline : true
+      },
+
+      // Audio state
+      voices: [],
+      isSpeaking: false,
+      ttsAvailable: 'speechSynthesis' in window,
+
+      // Step 1 Tap-to-Build state (Supports both character tiles & sentence phrase chunks)
+      targetUnits: [],
+      selectedSlots: [],
+      poolTiles: [],
+      wrongCount: 0,
+      hintTileIndex: -1,
+      shakePoolIndex: -1,
+      step1Complete: false,
+
+      // Step 2 Handwriting state (Option 1: Authentic HanziWriter Vector Engine)
+      practiceChars: [],
+      charIndex: 0,
+      hwInstance: null,
+      hwStatus: 'loading', // 'loading' | 'ready-quiz' | 'ready-demo' | 'offline-fallback'
+      hwStatusText: '⏳ 載入真實筆順向量中…',
+      hwMode: 'quiz', // 'quiz' (筆順跟寫) | 'freehand' (自由描寫)
+      strokeMistakes: 0,
+      charCompletedSet: new Set(),
+
+      // Freehand fallback canvas state
+      fbCanvas: null,
+      fbCtx: null,
+      fbDrawing: false,
+      fbLastPt: null,
+
+      // Modal states ('none' | 'vocab' | 'voice')
+      activeModal: 'none',
+      modalTab: 'all',
+      modalSearch: '',
+
+      // Toast banner
+      toastMsg: ''
+    };
+
+    let advanceTimer = null;
+    let toastTimer = null;
+
+    function saveAppState() {
+      safeSetJSON(STORAGE_KEYS.STATE, {
+        trickyIds: Array.from(state.trickyIds),
+        masteredIds: Array.from(state.masteredIds),
+        speechRate: state.prefs.speechRate,
+        voiceURI: state.prefs.voiceURI,
+        penWidth: state.prefs.penWidth,
+        showOutline: state.prefs.showOutline
+      });
+    }
+
+    function saveHwCache(char, data) {
+      state.hwCache[char] = data;
+      safeSetJSON(STORAGE_KEYS.HW_CACHE, state.hwCache);
+    }
+
+    function showToast(msg, duration = 2200) {
+      state.toastMsg = msg;
+      renderToastOnly();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        state.toastMsg = '';
+        renderToastOnly();
+      }, duration);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. CANTONESE (zh-HK) TEXT-TO-SPEECH ENGINE
+    // -------------------------------------------------------------------------
+    function initVoices() {
+      if (!('speechSynthesis' in window)) {
+        state.ttsAvailable = false;
+        return;
+      }
+      const load = () => {
+        const list = window.speechSynthesis.getVoices() || [];
+        const sorted = [...list].sort((a, b) => {
+          const score = (v) => {
+            const lang = (v.lang || '').toLowerCase();
+            const name = (v.name || '').toLowerCase();
+            if (lang.includes('zh-hk') || name.includes('hong kong') || name.includes('cantonese') || name.includes('sin-ji') || name.includes('hiu') || name.includes('wanlung')) return 0;
+            if (lang.includes('yue')) return 1;
+            if (lang.includes('zh-tw')) return 2;
+            if (lang.startsWith('zh')) return 3;
+            return 4;
+          };
+          return score(a) - score(b);
+        });
+        state.voices = sorted;
+        if (!state.prefs.voiceURI && sorted.length > 0) {
+          const hk = sorted.find(v => (v.lang || '').toLowerCase().includes('zh-hk') || (v.lang || '').toLowerCase().includes('yue'));
+          if (hk) {
+            state.prefs.voiceURI = hk.voiceURI;
+            saveAppState();
+          }
+        }
+      };
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function speakCantonese(text) {
+      if (!text) return;
+      if (!('speechSynthesis' in window)) {
+        state.ttsAvailable = false;
+        showToast(`🔊 請朗讀：「${text}」`);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        utter.rate = state.prefs.speechRate || 1.0;
+        utter.pitch = 1.02;
+
+        if (state.prefs.voiceURI) {
+          const chosen = state.voices.find(v => v.voiceURI === state.prefs.voiceURI);
+          if (chosen) utter.voice = chosen;
+        } else {
+          const hk = state.voices.find(v => (v.lang || '').toLowerCase().includes('zh-hk') || (v.lang || '').toLowerCase().includes('yue'));
+          if (hk) utter.voice = hk;
+        }
+
+        utter.onstart = () => { state.isSpeaking = true; };
+        utter.onend = () => { state.isSpeaking = false; };
+        utter.onerror = () => {
+          state.isSpeaking = false;
+          showToast(`🔊 粵語朗讀：「${text}」`);
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast(`🔊 粵語朗讀：「${text}」`);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. STEP 1 TILE BANK WITH SMART DISTRACTORS (RESTORED!)
+    // -------------------------------------------------------------------------
+    function getPunctuationFreeChars(text) {
+      return Array.from(text).filter(ch => !/[，。、！？：「」『』（）\s]/.test(ch));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildStep1PoolWithDistractors(item) {
+      if (item.type === 'sentence' && Array.isArray(item.chunks)) {
+        // Sentence mode: meaningful phrase chunks + 3 distractor chunks
+        const targetUnits = [...item.chunks];
+        const distractors = (item.distractorChunks || []).slice(0, 3);
+        const combined = [
+          ...targetUnits.map((text, idx) => ({ id: `t_${idx}`, text, isTarget: true, used: false })),
+          ...distractors.map((text, idx) => ({ id: `d_${idx}`, text, isTarget: false, used: false }))
+        ];
+        return {
+          targetUnits,
+          poolTiles: shuffleArray(combined)
+        };
+      }
+
+      // Vocabulary word mode (2-4 characters):
+      // Build a shuffled bank of 6 to 8 tiles = exact target characters + 4 smart distractors!
+      const targetUnits = getPunctuationFreeChars(item.text);
+      const targetSet = new Set(targetUnits);
+      const distractors = [];
+
+      // 1. Pull look-alike / radical-confusion distractors from DISTRACTOR_MAP first
+      const mapped = shuffleArray(DISTRACTOR_MAP[item.text] || []);
+      for (const ch of mapped) {
+        if (!targetSet.has(ch) && !distractors.includes(ch)) {
+          distractors.push(ch);
+        }
+        if (distractors.length >= 3) break;
+      }
+
+      // 2. Top up remaining distractors (up to 4 total) from other lesson vocabulary characters
+      const allLessonChars = shuffleArray(
+        CURRICULUM
+          .filter(w => w.type === 'word' && w.id !== item.id)
+          .flatMap(w => getPunctuationFreeChars(w.text))
+      );
+      for (const ch of allLessonChars) {
+        if (!targetSet.has(ch) && !distractors.includes(ch)) {
+          distractors.push(ch);
+        }
+        if (distractors.length >= 4) break;
+      }
+
+      const combined = [
+        ...targetUnits.map((text, idx) => ({ id: `t_${idx}`, text, isTarget: true, used: false })),
+        ...distractors.map((text, idx) => ({ id: `d_${idx}`, text, isTarget: false, used: false }))
+      ];
+
+      // Ensure total tiles are between 6 and 8 and shuffled
+      return {
+        targetUnits,
+        poolTiles: shuffleArray(combined).slice(0, 8)
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. PRACTICE FLOW & STEP 1 INTERACTIONS
+    // -------------------------------------------------------------------------
+    function startPractice(mode, singleItemId = null) {
+      clearTimeout(advanceTimer);
+      destroyHanziWriter();
+      state.mode = mode;
+
+      if (mode === 'single' && singleItemId) {
+        const found = CURRICULUM.find(item => item.id === singleItemId);
+        state.queue = found ? [found] : CURRICULUM.filter(item => item.type === 'word');
+      } else if (mode === 'sheet19') {
+        state.queue = CURRICULUM.filter(item => item.sheet19);
+      } else if (mode === 'words29') {
+        state.queue = CURRICULUM.filter(item => item.type === 'word');
+      } else if (mode === 'sentences3') {
+        state.queue = CURRICULUM.filter(item => item.type === 'sentence');
+      } else if (mode === 'random10') {
+        state.queue = shuffleArray(CURRICULUM).slice(0, 10);
+      } else if (mode === 'tricky') {
+        const list = CURRICULUM.filter(item => state.trickyIds.has(item.id));
+        if (list.length === 0) {
+          showToast('⭐ 暫時未有難字，請先在練習中點擊星星加入！');
+          return;
+        }
+        state.queue = list;
+      } else {
+        state.queue = [...CURRICULUM];
+      }
+
+      state.currentIndex = 0;
+      state.screen = 'practice';
+      state.activeModal = 'none';
+      loadCurrentItem();
+    }
+
+    function loadCurrentItem() {
+      clearTimeout(advanceTimer);
+      destroyHanziWriter();
+      const item = state.queue[state.currentIndex];
+      if (!item) {
+        state.screen = 'home';
+        render();
+        return;
+      }
+
+      const { targetUnits, poolTiles } = buildStep1PoolWithDistractors(item);
+      state.targetUnits = targetUnits;
+      state.selectedSlots = new Array(targetUnits.length).fill(null);
+      state.poolTiles = poolTiles;
+      state.wrongCount = 0;
+      state.hintTileIndex = -1;
+      state.shakePoolIndex = -1;
+      state.step1Complete = false;
+      state.step = 1;
+
+      state.practiceChars = getPunctuationFreeChars(item.text);
+      state.charIndex = 0;
+      state.charCompletedSet = new Set();
+
+      render();
+      setTimeout(() => speakCantonese(item.text), 180);
+    }
+
+    function handlePoolTileTap(poolIdx) {
+      if (state.step1Complete) return;
+      const tile = state.poolTiles[poolIdx];
+      if (!tile || tile.used) return;
+
+      const nextSlotIdx = state.selectedSlots.findIndex(s => s === null);
+      if (nextSlotIdx === -1) return;
+
+      const expectedText = state.targetUnits[nextSlotIdx];
+      if (tile.text === expectedText) {
+        // Correct tile selected!
+        tile.used = true;
+        state.selectedSlots[nextSlotIdx] = { poolIdx, text: tile.text };
+        state.wrongCount = 0;
+        state.hintTileIndex = -1;
+        state.shakePoolIndex = -1;
+
+        if (state.selectedSlots.every(s => s !== null)) {
+          state.step1Complete = true;
+          const item = state.queue[state.currentIndex];
+          speakCantonese(item.text);
+          render();
+          // Transition to Step 2 (HanziWriter Stroke Practice) after 1.1s
+          advanceTimer = setTimeout(() => {
+            if (state.screen === 'practice' && state.step === 1 && state.step1Complete) {
+              goToStep2(0);
+            }
+          }, 1100);
+          return;
+        }
+      } else {
+        // Wrong tile (either distractor or wrong order):
+        // Gentle shake + auto-flag to Tricky Words + highlight correct tile after 2 misses
+        const item = state.queue[state.currentIndex];
+        state.wrongCount += 1;
+        state.shakePoolIndex = poolIdx;
+
+        if (item && !state.trickyIds.has(item.id)) {
+          state.trickyIds.add(item.id);
+          saveAppState();
+          showToast('⭐ 已自動加入「難字重溫」，再仔細聽一次！', 1800);
+        } else {
+          showToast('❌ 這個字不對喔，再聽一次讀音！', 1400);
+        }
+
+        if (state.wrongCount >= 2) {
+          state.hintTileIndex = state.poolTiles.findIndex(t => !t.used && t.text === expectedText);
+        }
+
+        setTimeout(() => {
+          state.shakePoolIndex = -1;
+          render();
+        }, 380);
+      }
+      render();
+    }
+
+    function resetStep1() {
+      clearTimeout(advanceTimer);
+      const item = state.queue[state.currentIndex];
+      if (!item) return;
+      const { targetUnits, poolTiles } = buildStep1PoolWithDistractors(item);
+      state.targetUnits = targetUnits;
+      state.selectedSlots = new Array(targetUnits.length).fill(null);
+      state.poolTiles = poolTiles;
+      state.wrongCount = 0;
+      state.hintTileIndex = -1;
+      state.shakePoolIndex = -1;
+      state.step1Complete = false;
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. STEP 2: OPTION 1 — AUTHENTIC HANZIWRITER VECTOR ENGINE + KAITI FALLBACK
+    // -------------------------------------------------------------------------
+    function destroyHanziWriter() {
+      if (state.hwInstance) {
+        try {
+          state.hwInstance.cancelQuiz();
+        } catch (e) {}
+        state.hwInstance = null;
+      }
+      state.fbDrawing = false;
+    }
+
+    function goToStep2(charIdx = 0) {
+      clearTimeout(advanceTimer);
+      state.step = 2;
+      state.charIndex = Math.max(0, Math.min(charIdx, state.practiceChars.length - 1));
+      state.strokeMistakes = 0;
+      render();
+      initCharacterWriter();
+    }
+
+    function loadAuthenticCharData(char, onLoad, onError) {
+      if (state.hwCache && state.hwCache[char] && Array.isArray(state.hwCache[char].strokes)) {
+        onLoad(applyHkEdbStrokePatch(char, state.hwCache[char]));
+        return;
+      }
+
+      const url = `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(char)}.json`;
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error('Network response not ok');
+          return res.json();
+        })
+        .then(data => {
+          if (data && Array.isArray(data.strokes) && Array.isArray(data.medians)) {
+            saveHwCache(char, data);
+            onLoad(applyHkEdbStrokePatch(char, data));
+          } else {
+            throw new Error('Invalid stroke JSON');
+          }
+        })
+        .catch(() => {
+          if (onError) onError();
+        });
+    }
+
+    function initCharacterWriter() {
+      destroyHanziWriter();
+      const char = state.practiceChars[state.charIndex];
+      if (!char) return;
+
+      const targetEl = document.getElementById('hanzi-writer-target');
+      const fallbackCanvas = document.getElementById('freehand-fallback-canvas');
+      if (!targetEl) return;
+
+      targetEl.innerHTML = '';
+      state.strokeMistakes = 0;
+
+      if (state.hwMode === 'freehand') {
+        state.hwStatus = 'offline-fallback';
+        state.hwStatusText = '🖌️ 自由描寫模式（標楷體字帖）';
+        updateHwStatusBanner();
+        setupFreehandCanvas(char, fallbackCanvas);
+        return;
+      }
+
+      if (typeof window.HanziWriter === 'undefined') {
+        state.hwStatus = 'offline-fallback';
+        state.hwStatusText = '📴 離線模式：切換至標楷體自由描寫';
+        updateHwStatusBanner();
+        setupFreehandCanvas(char, fallbackCanvas);
+        return;
+      }
+
+      state.hwStatus = 'loading';
+      state.hwStatusText = '⏳ 載入真實筆順向量中…';
+      updateHwStatusBanner();
+
+      if (fallbackCanvas) fallbackCanvas.classList.add('hidden');
+
+      let loadFailed = false;
+      const writer = window.HanziWriter.create(targetEl, char, {
+        width: 240,
+        height: 240,
+        padding: 12,
+        showOutline: state.prefs.showOutline,
+        showCharacter: false,
+        strokeColor: '#1d74d8',
+        outlineColor: '#cbe4ff',
+        highlightColor: '#ff8fb8',
+        drawingColor: '#1e3a5f',
+        drawingWidth: 16,
+        strokeAnimationSpeed: 1.05,
+        delayBetweenStrokes: 260,
+        leniency: 1.48,
+        acceptBackwardsStrokes: false,
+        showHintAfterMisses: 2,
+        highlightOnComplete: true,
+        charDataLoader: function(ch, onComplete, onErr) {
+          loadAuthenticCharData(
+            ch,
+            (data) => {
+              state.hwStatus = 'ready-quiz';
+              state.hwStatusText = '✍️ 請按正確筆順及方向跟寫';
+              updateHwStatusBanner();
+              onComplete(data);
+            },
+            () => {
+              loadFailed = true;
+              state.hwStatus = 'offline-fallback';
+              state.hwStatusText = '📴 離線未快取此字：已切換至標楷體自由描寫';
+              updateHwStatusBanner();
+              if (targetEl) targetEl.innerHTML = '';
+              setupFreehandCanvas(ch, fallbackCanvas);
+              if (onErr) onErr();
+            }
+          );
+        }
+      });
+
+      if (!loadFailed) {
+        state.hwInstance = writer;
+        startWriterQuiz();
+      }
+    }
+
+    function startWriterQuiz() {
+      if (!state.hwInstance) return;
+      const char = state.practiceChars[state.charIndex];
+      state.hwStatus = 'ready-quiz';
+      state.hwStatusText = '✍️ 請按正確筆順及方向跟寫';
+      updateHwStatusBanner();
+
+      state.hwInstance.quiz({
+        onMistake: function() {
+          state.strokeMistakes += 1;
+          state.hwStatusText = state.strokeMistakes >= 2
+            ? '💡 留意粉紅色提示筆畫的方向和起筆位置喔！'
+            : '🤏 筆順或方向差一點點，再試一次！';
+          updateHwStatusBanner();
+        },
+        onCorrectStroke: function(strokeData) {
+          state.strokeMistakes = 0;
+          const remaining = strokeData.strokesRemaining;
+          state.hwStatusText = remaining > 0
+            ? `✨ 寫得很好！還有 ${remaining} 畫`
+            : '🎉 太棒了！筆順完全正確！';
+          updateHwStatusBanner();
+        },
+        onComplete: function() {
+          state.charCompletedSet.add(state.charIndex);
+          state.hwStatusText = `🌟 「${char}」筆順完成！`;
+          updateHwStatusBanner();
+          renderCharTabsOnly();
+
+          // 1.2s pause before advancing to next character/word
+          clearTimeout(advanceTimer);
+          advanceTimer = setTimeout(() => {
+            if (state.screen === 'practice' && state.step === 2) {
+              advanceToNextCharOrItem();
+            }
+          }, 1200);
+        }
+      });
+    }
+
+    function animateStrokeDemo() {
+      if (state.hwMode === 'freehand' || !state.hwInstance) {
+        state.hwMode = 'quiz';
+        initCharacterWriter();
+        setTimeout(() => animateStrokeDemo(), 350);
+        return;
+      }
+      clearTimeout(advanceTimer);
+      state.hwInstance.cancelQuiz();
+      state.hwStatus = 'ready-demo';
+      state.hwStatusText = '▶️ 正在示範正確筆順與方向…';
+      updateHwStatusBanner();
+
+      state.hwInstance.animateCharacter({
+        onComplete: function() {
+          setTimeout(() => {
+            if (state.hwInstance && state.step === 2 && state.hwMode === 'quiz') {
+              startWriterQuiz();
+            }
+          }, 450);
+        }
+      });
+    }
+
+    function resetCurrentCharacter() {
+      clearTimeout(advanceTimer);
+      if (state.hwMode === 'freehand' || state.hwStatus === 'offline-fallback') {
+        const fallbackCanvas = document.getElementById('freehand-fallback-canvas');
+        setupFreehandCanvas(state.practiceChars[state.charIndex], fallbackCanvas);
+        return;
+      }
+      if (state.hwInstance) {
+        state.hwInstance.cancelQuiz();
+        startWriterQuiz();
+      } else {
+        initCharacterWriter();
+      }
+    }
+
+    function toggleOutline() {
+      state.prefs.showOutline = !state.prefs.showOutline;
+      saveAppState();
+      if (state.hwInstance && state.hwMode === 'quiz' && state.hwStatus !== 'offline-fallback') {
+        if (state.prefs.showOutline) {
+          state.hwInstance.showOutline();
+        } else {
+          state.hwInstance.hideOutline();
+        }
+        renderStep2ControlsOnly();
+      } else {
+        render();
+        initCharacterWriter();
+      }
+    }
+
+    function toggleHwMode() {
+      state.hwMode = state.hwMode === 'quiz' ? 'freehand' : 'quiz';
+      render();
+      initCharacterWriter();
+    }
+
+    function togglePenWidth() {
+      state.prefs.penWidth = state.prefs.penWidth <= 4.5 ? 6.5 : 4.5;
+      saveAppState();
+      renderStep2ControlsOnly();
+    }
+
+    function advanceToNextCharOrItem() {
+      clearTimeout(advanceTimer);
+      state.charCompletedSet.add(state.charIndex);
+
+      if (state.charIndex < state.practiceChars.length - 1) {
+        goToStep2(state.charIndex + 1);
+      } else {
+        const item = state.queue[state.currentIndex];
+        if (item) {
+          state.masteredIds.add(item.id);
+          saveAppState();
+        }
+        if (state.currentIndex < state.queue.length - 1) {
+          showToast('🎉 完成此詞！前往下一題…', 1200);
+          advanceTimer = setTimeout(() => {
+            state.currentIndex += 1;
+            loadCurrentItem();
+          }, 1200);
+        } else {
+          showToast('🏆 太厲害了！已完成本輪全部默書練習！', 2800);
+          destroyHanziWriter();
+          state.screen = 'home';
+          render();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. FREEHAND KAITI FALLBACK CANVAS (3.5px/4.5px or 6.5px pen)
+    // -------------------------------------------------------------------------
+    function setupFreehandCanvas(char, canvas) {
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = 240;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      if (state.prefs.showOutline) {
+        ctx.save();
+        ctx.font = '192px "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", "標楷體", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(59, 158, 255, 0.22)';
+        ctx.fillText(char, size / 2, size / 2 + 8);
+        ctx.restore();
+      }
+
+      state.fbCanvas = canvas;
+      state.fbCtx = ctx;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * size,
+          y: ((clientY - rect.top) / rect.height) * size
+        };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        state.fbDrawing = true;
+        state.fbLastPt = getPos(e);
+      };
+
+      const moveDraw = (e) => {
+        if (!state.fbDrawing || !state.fbCtx) return;
+        e.preventDefault();
+        const pt = getPos(e);
+        ctx.strokeStyle = '#1e3a5f';
+        ctx.lineWidth = state.prefs.penWidth || 4.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(state.fbLastPt.x, state.fbLastPt.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        state.fbLastPt = pt;
+      };
+
+      const endDraw = () => {
+        state.fbDrawing = false;
+      };
+
+      canvas.onpointerdown = startDraw;
+      canvas.onpointermove = moveDraw;
+      canvas.onpointerup = endDraw;
+      canvas.onpointerleave = endDraw;
+      canvas.onpointercancel = endDraw;
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. UI RENDERING HELPERS
+    // -------------------------------------------------------------------------
+    function renderCinnamorollBadge() {
+      return `
+        <svg class="w-10 h-10 shrink-0 animate-float" viewBox="0 0 80 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M24 27C14 25 4 29 3 36C2 42 10 44 19 39C23 36 25 32 26 29" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M56 27C66 25 76 29 77 36C78 42 70 44 61 39C57 36 55 32 54 29" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="40" cy="30" rx="18" ry="15" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4"/>
+          <path d="M51 14L46 18L51 21L53 17L51 14Z" fill="#7CC0FF"/>
+          <path d="M56 15L53 17L55 21L59 19L56 15Z" fill="#7CC0FF"/>
+          <circle cx="53" cy="17.5" r="2" fill="#3B9EFF"/>
+          <ellipse cx="33.5" cy="30" rx="2.1" ry="2.8" fill="#2B84EA"/>
+          <ellipse cx="46.5" cy="30" rx="2.1" ry="2.8" fill="#2B84EA"/>
+          <ellipse cx="29" cy="34" rx="3" ry="1.8" fill="#FFB8D2"/>
+          <ellipse cx="51" cy="34" rx="3" ry="1.8" fill="#FFB8D2"/>
+          <path d="M37 33.5C37.8 35 39.2 35 40 33.5C40.8 35 42.2 35 43 33.5" stroke="#2B84EA" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function renderRadicalPills(char) {
+      const parts = RADICAL_MAP[char];
+      if (!parts || parts.length === 0) {
+        return `<span class="text-xs font-bold text-[#3b76b8] bg-[#e6f3ff] px-2.5 py-0.5 rounded-full border border-[#bfe0ff]">筆順練習字：「${char}」</span>`;
+      }
+      const spans = parts.map(item =>
+        `<span class="font-kaiti font-bold text-sm px-1.5 py-0.5 rounded-md bg-white shadow-xs" style="color:${item.c}; border:1px solid ${item.c}33;">${item.p}</span>`
+      ).join('<span class="text-xs font-bold text-[#6b9ac4] mx-0.5">+</span>');
+
+      return `
+        <div class="inline-flex items-center gap-1 bg-[#eaf5ff] px-2.5 py-0.5 rounded-full border border-[#bfe0ff]">
+          <span class="text-[11px] font-bold text-[#3b76b8] mr-0.5">部件：</span>
+          ${spans}
+          <span class="text-xs font-bold text-[#6b9ac4] mx-0.5">=</span>
+          <span class="font-kaiti font-bold text-sm text-[#1e3a5f]">${char}</span>
+        </div>
+      `;
+    }
+
+    function updateHwStatusBanner() {
+      const el = document.getElementById('hw-status-banner');
+      if (!el) return;
+      el.textContent = state.hwStatusText;
+    }
+
+    function renderCharTabsOnly() {
+      const container = document.getElementById('step2-char-tabs');
+      if (!container) return;
+      container.innerHTML = buildCharTabsHTML();
+    }
+
+    function renderStep2ControlsOnly() {
+      const container = document.getElementById('step2-controls');
+      if (!container) return;
+      container.innerHTML = buildStep2ControlsHTML();
+    }
+
+    function renderToastOnly() {
+      const el = document.getElementById('app-toast');
+      if (!el) return;
+      if (state.toastMsg) {
+        el.textContent = state.toastMsg;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function buildCharTabsHTML() {
+      return state.practiceChars.map((ch, idx) => {
+        const active = idx === state.charIndex;
+        const done = state.charCompletedSet.has(idx);
+        return `
+          <button
+            type="button"
+            data-action="select-char"
+            data-index="${idx}"
+            class="relative min-w-[34px] h-8 px-2 rounded-xl font-kaiti text-base font-bold transition-all flex items-center justify-center border-2 ${
+              active
+                ? 'bg-[#3b9eff] text-white border-[#1d74d8] shadow-sm scale-105'
+                : done
+                  ? 'bg-[#dcfce7] text-[#15803d] border-[#86efac]'
+                  : 'bg-white text-[#1e3a5f] border-[#c4e3ff]'
+            }"
+          >
+            <span>${ch}</span>
+            ${done ? '<span class="absolute -top-1.5 -right-1 text-[10px]">✅</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function buildStep2ControlsHTML() {
+      const isFreehand = state.hwMode === 'freehand' || state.hwStatus === 'offline-fallback';
+      return `
+        <div class="grid grid-cols-3 gap-1.5 w-full">
+          <button
+            type="button"
+            data-action="hw-demo"
+            class="py-2 px-1.5 rounded-xl bg-[#e3f2ff] hover:bg-[#d2eaff] active:scale-95 text-[#1d74d8] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
+          >
+            <span>▶️</span><span>筆順示範</span>
+          </button>
+          <button
+            type="button"
+            data-action="hw-reset"
+            class="py-2 px-1.5 rounded-xl bg-white hover:bg-[#f0f8ff] active:scale-95 text-[#1e3a5f] font-bold text-xs border border-[#c4e3ff] flex items-center justify-center gap-1 shadow-xs"
+          >
+            <span>🔄</span><span>重寫本字</span>
+          </button>
+          <button
+            type="button"
+            data-action="hw-outline"
+            class="py-2 px-1.5 rounded-xl ${state.prefs.showOutline ? 'bg-[#fff4d6] text-[#b45309] border-[#fcd34d]' : 'bg-white text-[#64748b] border-[#cbd5e1]'} active:scale-95 font-bold text-xs border flex items-center justify-center gap-1 shadow-xs"
+          >
+            <span>👁️</span><span>${state.prefs.showOutline ? '外框開' : '外框關'}</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 w-full mt-1.5">
+          <button
+            type="button"
+            data-action="hw-toggle-mode"
+            class="py-2 px-2 rounded-xl bg-white hover:bg-[#f0f8ff] active:scale-95 text-[#2563eb] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
+          >
+            <span>${isFreehand ? '✍️ 切換筆順跟寫' : '🖌️ 切換自由描寫'}</span>
+          </button>
+          ${isFreehand ? `
+            <button
+              type="button"
+              data-action="hw-pen-width"
+              class="py-2 px-2 rounded-xl bg-[#eef6ff] active:scale-95 text-[#1e3a5f] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
+            >
+              <span>✒️ 筆尖：${state.prefs.penWidth <= 4.5 ? '幼細 4.5px' : '加粗 6.5px'}</span>
+            </button>
+          ` : `
+            <button
+              type="button"
+              data-action="hw-next-char"
+              class="py-2 px-2 rounded-xl bg-gradient-to-r from-[#3b9eff] to-[#2563eb] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1"
+            >
+              <span>➡️</span><span>完成 / 下一字</span>
+            </button>
+          `}
+        </div>
+        ${isFreehand ? `
+          <button
+            type="button"
+            data-action="hw-next-char"
+            class="w-full mt-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-[#3b9eff] to-[#2563eb] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1"
+          >
+            <span>➡️</span><span>完成 / 下一字</span>
+          </button>
+        ` : ''}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. SCREEN RENDERERS (HOME, PRACTICE STEP 1 & STEP 2, MODALS)
+    // -------------------------------------------------------------------------
+    function renderHomeScreen() {
+      const sheet19Count = CURRICULUM.filter(i => i.sheet19).length;
+      const words29Count = CURRICULUM.filter(i => i.type === 'word').length;
+      const sentences3Count = CURRICULUM.filter(i => i.type === 'sentence').length;
+      const trickyCount = state.trickyIds.size;
+      const masteredCount = state.masteredIds.size;
+      const cachedCharsCount = Object.keys(state.hwCache || {}).length;
+
+      return `
+        <!-- Top Header -->
+        <header class="px-4 pt-3 pb-2.5 bg-gradient-to-r from-[#dff1ff] via-[#eef8ff] to-[#dff1ff] border-b border-[#c2e3ff] flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            ${renderCinnamorollBadge()}
+            <div class="min-w-0">
+              <h1 class="text-base font-black text-[#1e3a5f] leading-tight truncate">MCSPS P3C 中文默書</h1>
+              <div class="text-[11px] font-extrabold text-[#1d74d8] truncate">《坐玻璃底船看珊瑚》 · v13 HK EDB</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-action="open-voice-modal"
+              class="w-9 h-9 rounded-2xl bg-white hover:bg-[#f0f8ff] active:scale-95 border-2 border-[#a8d5ff] text-base flex items-center justify-center shadow-xs"
+              title="選擇粵語語音"
+            >
+              <span>🎙️</span>
+            </button>
+            <button
+              type="button"
+              data-action="open-vocab-modal"
+              data-tab="all"
+              class="px-2.5 py-1.5 rounded-2xl bg-white hover:bg-[#f0f8ff] active:scale-95 border-2 border-[#a8d5ff] text-[#1d74d8] font-extrabold text-xs shadow-xs flex flex-col items-center leading-tight"
+            >
+              <span>📖 總表</span>
+              <span class="text-[10px] text-[#3b9eff]">(${CURRICULUM.length})</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Home Body (Fits 100dvh without vertical scrolling) -->
+        <main class="flex-1 px-4 py-2 flex flex-col justify-between overflow-hidden">
+          <!-- Mastery Progress Card -->
+          <div class="bg-white rounded-2xl p-2.5 border border-[#c8e5ff] shadow-xs">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-[#1e3a5f]">🌟 Celine 掌握進度：<strong class="text-[#1d74d8]">${masteredCount}</strong> / ${CURRICULUM.length}</span>
+              <button
+                type="button"
+                data-action="reset-mastery"
+                class="text-[11px] font-bold text-[#648cb5] hover:text-[#e11d48] underline"
+              >
+                <span>重設進度</span>
+              </button>
+            </div>
+            <div class="w-full h-2 bg-[#e3f2ff] rounded-full overflow-hidden mb-1.5">
+              <div class="h-full bg-gradient-to-r from-[#5cb3ff] to-[#ff8fb8] rounded-full transition-all" style="width:${Math.round((masteredCount / CURRICULUM.length) * 100)}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-[#4b7aa8]">
+              <span>${state.ttsAvailable ? '🔊 粵語語音已就緒' : '⚠️ 裝置未支援自動朗讀，請看字練習'}</span>
+              <span class="bg-[#eef7ff] px-2 py-0.5 rounded-full font-semibold">HK筆順快取：${cachedCharsCount} 字</span>
+            </div>
+          </div>
+
+          <!-- 5 Practice Mode Cards -->
+          <div class="grid grid-cols-1 gap-1.5 my-0.5">
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="sheet19"
+              class="w-full p-2.5 rounded-2xl bg-gradient-to-r from-[#3b9eff] to-[#237be0] hover:brightness-105 active:scale-[0.99] text-white shadow-md flex items-center justify-between text-left"
+            >
+              <div>
+                <div class="text-sm font-black">🆕 習字簿詞語特訓 (${sheet19Count} 詞)</div>
+                <div class="text-[10px] text-[#e6f4ff] mt-0.5">集中溫習習字簿重點（豔麗、中華扁腦、海下灣…）</div>
+              </div>
+              <span class="text-xl">✍️</span>
+            </button>
+
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="words29"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.99] border-2 border-[#7cc0ff] shadow-xs flex items-center justify-between text-left"
+            >
+              <div>
+                <div class="text-sm font-black text-[#1d74d8]">📚 全部詞語練習 (${words29Count} 詞)</div>
+                <div class="text-[10px] text-[#537ea8]">完整練習課文 18 核心詞語 + 11 習字簿詞語</div>
+              </div>
+              <span class="text-xl">📖</span>
+            </button>
+
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="sentences3"
+              class="w-full p-2 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.99] border-2 border-[#c8e5ff] shadow-xs flex items-center justify-between text-left"
+            >
+              <div>
+                <div class="text-xs font-black text-[#1e3a5f]">📝 默句特訓 (${sentences3Count} 句)</div>
+                <div class="text-[10px] text-[#537ea8]">課文三大重點句重組與筆順練習</div>
+              </div>
+              <span class="text-lg">💬</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                data-action="start-mode"
+                data-mode="random10"
+                class="p-2 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.98] border-2 border-[#c8e5ff] shadow-xs text-left flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-base">🎲</span>
+                  <span class="text-[10px] font-extrabold text-[#1d74d8] bg-[#e6f3ff] px-2 py-0.5 rounded-full">10 題</span>
+                </div>
+                <div class="mt-0.5">
+                  <div class="text-xs font-black text-[#1e3a5f]">隨機 10 題測驗</div>
+                  <div class="text-[10px] text-[#5c84ad]">模擬小測抽考</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-action="start-mode"
+                data-mode="tricky"
+                class="p-2 rounded-2xl bg-[#fffbeb] hover:bg-[#fef3c7] active:scale-[0.98] border-2 border-[#fde68a] shadow-xs text-left flex flex-col justify-between"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-base">⭐</span>
+                  <span class="text-[10px] font-extrabold text-[#b45309] bg-[#fef3c7] px-2 py-0.5 rounded-full">${trickyCount} 詞</span>
+                </div>
+                <div class="mt-0.5">
+                  <div class="text-xs font-black text-[#92400e]">難字溫習</div>
+                  <div class="text-[10px] text-[#b45309]">Tricky Words</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Footer Quick Audio & Speed Bar -->
+          <div class="bg-[#e8f4ff] rounded-xl px-3 py-1.5 border border-[#c4e3ff] flex items-center justify-between text-[11px] text-[#356394]">
+            <span>💡 ① 辨字組詞 → ② HK筆順跟寫</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-action="toggle-speed"
+                class="px-2 py-0.5 rounded-lg bg-white text-[#1d74d8] font-extrabold border border-[#b6dcff]"
+              >
+                <span>${state.prefs.speechRate === 1.0 ? '1.0x' : '0.7x'}</span>
+              </button>
+              <button
+                type="button"
+                data-action="test-audio"
+                class="font-extrabold text-[#1d74d8] underline"
+              >
+                <span>🔊 試音</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderPracticeScreen() {
+      const item = state.queue[state.currentIndex];
+      if (!item) return renderHomeScreen();
+
+      const isTricky = state.trickyIds.has(item.id);
+      const progressText = `${state.currentIndex + 1} / ${state.queue.length}`;
+      const currentChar = state.practiceChars[state.charIndex] || state.practiceChars[0];
+
+      return `
+        <!-- Top Compact Practice Navigation Bar -->
+        <header class="px-3 py-2 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
+          <button
+            type="button"
+            data-action="go-home"
+            class="px-2.5 py-1.5 rounded-xl bg-[#eef7ff] hover:bg-[#dceeff] active:scale-95 text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff]"
+          >
+            <span>🏠 主頁</span>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-black text-[#1e3a5f] bg-[#e6f3ff] px-2.5 py-1 rounded-full">${progressText}</span>
+            ${item.sheet19 ? '<span class="text-[10px] font-extrabold text-white bg-[#3b9eff] px-2 py-0.5 rounded-full">🆕習字簿</span>' : ''}
+            ${item.type === 'sentence' ? '<span class="text-[10px] font-extrabold text-white bg-[#ff8fb8] px-2 py-0.5 rounded-full">默句</span>' : ''}
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              data-action="toggle-tricky"
+              data-id="${item.id}"
+              class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#fef3c7] border-[#fbbf24]' : 'bg-[#f8fafc] border-[#e2e8f0]'} border flex items-center justify-center text-base active:scale-90"
+              title="加入難字星號"
+            >
+              <span>${isTricky ? '⭐' : '☆'}</span>
+            </button>
+            <button
+              type="button"
+              data-action="open-vocab-modal"
+              data-tab="all"
+              class="px-2 py-1.5 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-bold text-xs border border-[#bfe0ff] active:scale-95"
+              title="詞句總表"
+            >
+              <span>📖</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Audio & Step Switcher Strip -->
+        <div class="px-3 py-2 bg-[#eef7ff] border-b border-[#cbe6ff] flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              data-action="play-audio"
+              class="px-2.5 py-1.5 rounded-xl bg-[#3b9eff] hover:bg-[#2789eb] active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center gap-1"
+            >
+              <span>🔊 粵語讀音</span>
+            </button>
+            <button
+              type="button"
+              data-action="toggle-speed"
+              class="px-2 py-1.5 rounded-xl bg-white text-[#1d74d8] font-extrabold text-[11px] border border-[#bfe0ff] active:scale-95"
+            >
+              <span>${state.prefs.speechRate === 1.0 ? '1.0x' : '0.7x'}</span>
+            </button>
+          </div>
+
+          <!-- Step 1 / Step 2 Tabs -->
+          <div class="flex items-center bg-white p-0.5 rounded-xl border border-[#bfe0ff]">
+            <button
+              type="button"
+              data-action="switch-step"
+              data-step="1"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.step === 1 ? 'bg-[#3b9eff] text-white shadow-xs' : 'text-[#5580ab]'}"
+            >
+              <span>① 辨字組詞</span>
+            </button>
+            <button
+              type="button"
+              data-action="switch-step"
+              data-step="2"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.step === 2 ? 'bg-[#3b9eff] text-white shadow-xs' : 'text-[#5580ab]'}"
+            >
+              <span>② 筆順書寫</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step Body -->
+        ${state.step === 1 ? renderStep1Body(item) : renderStep2Body(item, currentChar)}
+      `;
+    }
+
+    function renderStep1Body(item) {
+      const isSentence = item.type === 'sentence';
+      const slotSizeClass = isSentence
+        ? 'px-2.5 py-1.5 text-sm min-w-[48px]'
+        : 'w-12 h-12 text-2xl';
+      const tileSizeClass = isSentence
+        ? 'px-3 py-2 text-sm'
+        : 'w-12 h-12 text-2xl';
+
+      const slotsHTML = state.selectedSlots.map((slot, idx) => {
+        if (slot) {
+          return `
+            <div class="${slotSizeClass} rounded-xl bg-[#dcfce7] border-2 border-[#4ade80] text-[#15803d] font-kaiti font-bold flex items-center justify-center shadow-xs animate-pop">
+              ${slot.text}
+            </div>
+          `;
+        }
+        const isCurrentTarget = idx === state.selectedSlots.findIndex(s => s === null);
+        return `
+          <div class="${slotSizeClass} rounded-xl bg-white border-2 ${isCurrentTarget ? 'border-[#3b9eff] ring-2 ring-[#bae0ff]' : 'border-dashed border-[#a6d3ff]'} text-[#93c5fd] font-bold flex items-center justify-center">
+            ${idx + 1}
+          </div>
+        `;
+      }).join('');
+
+      const tilesHTML = state.poolTiles.map((tile, idx) => {
+        const isHinted = idx === state.hintTileIndex && !tile.used;
+        const isShaking = idx === state.shakePoolIndex;
+        return `
+          <button
+            type="button"
+            data-action="tap-tile"
+            data-pool-index="${idx}"
+            ${tile.used ? 'disabled' : ''}
+            class="${tileSizeClass} rounded-xl font-kaiti font-bold flex items-center justify-center transition-all ${
+              tile.used
+                ? 'bg-[#e2e8f0] text-transparent border border-[#cbd5e1] opacity-35 scale-90'
+                : isHinted
+                  ? 'bg-[#fef3c7] text-[#b45309] border-2 border-[#f59e0b] ring-4 ring-[#fde68a] scale-105 shadow-md'
+                  : 'bg-white hover:bg-[#f0f8ff] active:scale-90 text-[#1e3a5f] border-2 border-[#9fd1ff] shadow-sm'
+            } ${isShaking ? 'animate-shake !border-[#fb7185] !bg-[#ffe4e6]' : ''}"
+          >
+            <span>${tile.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <main class="flex-1 px-4 py-2.5 flex flex-col justify-between overflow-hidden">
+          <!-- Meaning & Memory Hint Card -->
+          <div class="bg-white rounded-2xl p-3 border border-[#c8e5ff] shadow-xs">
+            <div class="text-[11px] font-extrabold text-[#3b9eff] mb-0.5">💡 詞義與記憶提示</div>
+            <div class="text-xs font-bold text-[#1e3a5f] leading-relaxed">${item.meaning}</div>
+            <div class="text-[11px] text-[#4e79a6] mt-1 bg-[#f3f9ff] px-2.5 py-1 rounded-lg border border-[#dceeff]">
+              ${item.note}
+            </div>
+          </div>
+
+          <!-- Target Answer Slots -->
+          <div class="my-1">
+            <div class="text-center text-xs font-extrabold text-[#356394] mb-1.5">
+              ${state.step1Complete ? '🎉 拼對了！即將進入筆順書寫…' : '👇 聽讀音，從干擾字卡中選出正確詞句'}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 min-h-[52px]">
+              ${slotsHTML}
+            </div>
+          </div>
+
+          <!-- Scrambled Character / Chunk Pool WITH Distractors -->
+          <div class="bg-[#eaf5ff] rounded-2xl p-3 border border-[#bfe0ff]">
+            <div class="text-[10px] font-bold text-[#5580ab] text-center mb-1.5">
+              小心形近字干擾！共 ${state.poolTiles.length} 張字卡
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${tilesHTML}
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button
+              type="button"
+              data-action="reset-step1"
+              class="py-2.5 px-2 rounded-xl bg-white border border-[#bfe0ff] text-[#1e3a5f] font-bold text-xs active:scale-95"
+            >
+              <span>🔄 重排</span>
+            </button>
+            <button
+              type="button"
+              data-action="switch-step"
+              data-step="2"
+              class="py-2.5 px-2 rounded-xl bg-[#3b9eff] text-white font-extrabold text-xs shadow-xs active:scale-95"
+            >
+              <span>✍️ 直接寫字</span>
+            </button>
+            <button
+              type="button"
+              data-action="next-item"
+              class="py-2.5 px-2 rounded-xl bg-white border border-[#bfe0ff] text-[#1d74d8] font-bold text-xs active:scale-95"
+            >
+              <span>⏭️ 下一題</span>
+            </button>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStep2Body(item, currentChar) {
+      const isHkPatched = Boolean(HK_EDB_STROKE_OVERRIDES[currentChar]);
+      return `
+        <main class="flex-1 px-3.5 py-2 flex flex-col justify-between overflow-hidden">
+          <!-- Character Selector Tabs for Multi-Character Words/Sentences -->
+          <div id="step2-char-tabs" class="flex items-center justify-center gap-1.5 overflow-x-auto py-0.5 shrink-0">
+            ${buildCharTabsHTML()}
+          </div>
+
+          <!-- Radical Breakdown Pill + Direct HK EDB Reference Link -->
+          <div class="flex items-center justify-center gap-1.5 flex-wrap shrink-0">
+            ${renderRadicalPills(currentChar)}
+            <a
+              href="https://www.edbchinese.hk/lexlist_ch/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1d74d8] bg-white hover:bg-[#eef7ff] px-2 py-0.5 rounded-full border border-[#9fd1ff] shadow-2xs"
+              title="開啟香港教育局《香港小學學習字詞表》查閱官方楷書及筆順"
+            >
+              <span>🇭🇰 教育局字詞表</span>
+            </a>
+            ${isHkPatched ? '<span class="text-[10px] font-extrabold text-[#15803d] bg-[#dcfce7] px-2 py-0.5 rounded-full border border-[#86efac]">HK筆順已校準</span>' : ''}
+          </div>
+
+          <!-- 240x240 Mi-Zi-Ge (米字格) Writing Board -->
+          <div class="flex flex-col items-center justify-center my-0.5 shrink-0">
+            <div class="relative w-[240px] h-[240px] bg-white rounded-2xl border-2 border-[#7cc0ff] shadow-md overflow-hidden">
+              <!-- Traditional Mi-Zi-Ge Grid Lines -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                <line x1="120" y1="0" x2="120" y2="240" stroke="#cfe8ff" stroke-width="1.2" stroke-dasharray="5,5" />
+                <line x1="0" y1="120" x2="240" y2="120" stroke="#cfe8ff" stroke-width="1.2" stroke-dasharray="5,5" />
+                <line x1="0" y1="0" x2="240" y2="240" stroke="#e2f1ff" stroke-width="1" stroke-dasharray="4,6" />
+                <line x1="240" y1="0" x2="0" y2="240" stroke="#e2f1ff" stroke-width="1" stroke-dasharray="4,6" />
+              </svg>
+
+              <!-- Option 1: HanziWriter Vector Target -->
+              <div id="hanzi-writer-target" class="relative z-10 w-[240px] h-[240px]"></div>
+
+              <!-- Offline / Freehand KaiTi Tracing Canvas -->
+              <canvas id="freehand-fallback-canvas" class="hidden absolute inset-0 z-20 w-[240px] h-[240px] touch-none"></canvas>
+            </div>
+
+            <!-- Live Stroke Guidance Status Pill -->
+            <div id="hw-status-banner" class="mt-1.5 text-[11px] font-extrabold text-[#1d74d8] bg-[#e6f3ff] px-3 py-1 rounded-full border border-[#bfe0ff] text-center max-w-[340px] truncate">
+              ${state.hwStatusText}
+            </div>
+          </div>
+
+          <!-- Step 2 Action Buttons -->
+          <div id="step2-controls" class="w-full shrink-0">
+            ${buildStep2ControlsHTML()}
+          </div>
+        </main>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. MODALS: VOCABULARY BROWSER (📖 總表 32) & VOICE PICKER (🎙️)
+    // -------------------------------------------------------------------------
+    function renderVoiceModal() {
+      if (state.activeModal !== 'voice') return '';
+
+      const voiceListHTML = state.voices.length === 0
+        ? `<div class="text-center py-8 text-xs font-bold text-[#648cb5]">裝置暫未列出語音包，系統將自動嘗試粵語 (zh-HK) 朗讀 🎙️</div>`
+        : state.voices.slice(0, 18).map(v => {
+            const selected = v.voiceURI === state.prefs.voiceURI;
+            return `
+              <button
+                type="button"
+                data-action="select-voice"
+                data-voice-uri="${v.voiceURI}"
+                class="w-full p-2.5 rounded-2xl border ${selected ? 'bg-[#e3f2ff] border-[#3b9eff] text-[#1d74d8]' : 'bg-white border-[#c8e5ff] text-[#1e3a5f]'} flex items-center justify-between text-left active:scale-[0.99]"
+              >
+                <div class="min-w-0 pr-2">
+                  <div class="text-xs font-black truncate">${v.name}</div>
+                  <div class="text-[10px] text-[#5580ab]">語言代碼：${v.lang}</div>
+                </div>
+                <span class="text-sm shrink-0">${selected ? '✅' : '🔊'}</span>
+              </button>
+            `;
+          }).join('');
+
+      return `
+        <div class="absolute inset-0 z-40 bg-[#0f294a]/45 backdrop-blur-[2px] flex flex-col justify-center p-4 animate-pop">
+          <div class="bg-[#f4faff] w-full max-h-[82dvh] rounded-3xl border-2 border-[#9fd1ff] shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
+              <div class="font-black text-sm text-[#1e3a5f]">🎙️ 選擇粵語朗讀語音</div>
+              <button
+                type="button"
+                data-action="close-modal"
+                class="px-3 py-1 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff]"
+              >
+                <span>✕ 關閉</span>
+              </button>
+            </div>
+            <div class="flex-1 overflow-y-auto modal-scroll p-3 space-y-2">
+              ${voiceListHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVocabModal() {
+      if (state.activeModal !== 'vocab') return '';
+
+      const q = (state.modalSearch || '').trim().toLowerCase();
+      const filtered = CURRICULUM.filter(item => {
+        if (state.modalTab === 'word' && item.type !== 'word') return false;
+        if (state.modalTab === 'sheet19' && !item.sheet19) return false;
+        if (state.modalTab === 'sentence' && item.type !== 'sentence') return false;
+        if (state.modalTab === 'tricky' && !state.trickyIds.has(item.id)) return false;
+        if (q) {
+          return item.text.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const tabs = [
+        { id: 'all', label: `全部(${CURRICULUM.length})` },
+        { id: 'sheet19', label: '🆕習字簿(19)' },
+        { id: 'word', label: '詞語(29)' },
+        { id: 'sentence', label: '默句(3)' },
+        { id: 'tricky', label: `⭐難字(${state.trickyIds.size})` }
+      ];
+
+      const listHTML = filtered.length === 0
+        ? `<div class="text-center py-10 text-xs font-bold text-[#648cb5]">找不到符合條件的詞句 🐶</div>`
+        : filtered.map(item => {
+            const isTricky = state.trickyIds.has(item.id);
+            const isDone = state.masteredIds.has(item.id);
+            return `
+              <div class="bg-white rounded-2xl p-2.5 border border-[#c8e5ff] shadow-xs flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-kaiti font-bold text-base text-[#1e3a5f]">${item.text}</span>
+                    ${item.sheet19 ? '<span class="text-[10px] font-extrabold bg-[#e0f2fe] text-[#0284c7] px-1.5 py-0.5 rounded-md">🆕習字簿</span>' : ''}
+                    ${item.type === 'sentence' ? '<span class="text-[10px] font-extrabold bg-[#fce7f3] text-[#db2777] px-1.5 py-0.5 rounded-md">默句</span>' : ''}
+                    ${isDone ? '<span class="text-[10px]">✅</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-[#537ea8] truncate mt-0.5">${item.meaning}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-action="modal-speak"
+                    data-text="${item.text}"
+                    class="w-8 h-8 rounded-xl bg-[#e6f3ff] text-[#1d74d8] flex items-center justify-center text-sm active:scale-90"
+                    title="粵語發音"
+                  >
+                    <span>🔊</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="toggle-tricky"
+                    data-id="${item.id}"
+                    class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#fef3c7]' : 'bg-[#f8fafc]'} border border-[#e2e8f0] flex items-center justify-center text-sm active:scale-90"
+                    title="標記難字"
+                  >
+                    <span>${isTricky ? '⭐' : '☆'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="modal-practice-item"
+                    data-id="${item.id}"
+                    class="px-2.5 py-1.5 rounded-xl bg-[#3b9eff] text-white font-extrabold text-xs active:scale-95"
+                  >
+                    <span>練習</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="absolute inset-0 z-40 bg-[#0f294a]/45 backdrop-blur-[2px] flex flex-col justify-end sm:justify-center p-2.5 animate-pop">
+          <div class="bg-[#f4faff] w-full h-[90dvh] sm:h-[86dvh] rounded-3xl border-2 border-[#9fd1ff] shadow-2xl flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-4 py-3 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
+              <div class="font-black text-sm text-[#1e3a5f]">📖 詞句總表 (${CURRICULUM.length} 詞句)</div>
+              <button
+                type="button"
+                data-action="close-modal"
+                class="px-3 py-1 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff] active:scale-95"
+              >
+                <span>✕ 關閉</span>
+              </button>
+            </div>
+
+            <!-- Search & Category Tabs -->
+            <div class="px-3 pt-2.5 pb-2 bg-[#eef7ff] border-b border-[#cbe6ff] shrink-0">
+              <input
+                type="search"
+                data-action="modal-search"
+                value="${state.modalSearch}"
+                placeholder="🔍 搜尋詞語或解釋（例如：珊瑚、海下灣…）"
+                class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#b6dcff] text-xs font-semibold text-[#1e3a5f] focus:outline-none focus:border-[#3b9eff]"
+              />
+              <div class="flex items-center gap-1 overflow-x-auto mt-2 pb-0.5">
+                ${tabs.map(t => `
+                  <button
+                    type="button"
+                    data-action="modal-tab"
+                    data-tab="${t.id}"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition-all ${
+                      state.modalTab === t.id
+                        ? 'bg-[#3b9eff] text-white shadow-xs'
+                        : 'bg-white text-[#46739e] border border-[#c8e5ff]'
+                    }"
+                  >
+                    <span>${t.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Scrollable List -->
+            <div class="flex-1 overflow-y-auto modal-scroll p-3 space-y-2">
+              ${listHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. MASTER RENDER & UNIFIED TOUCH-SAFE DELEGATED EVENT DISPATCHER
+    // -------------------------------------------------------------------------
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      const screenHTML = state.screen === 'practice' ? renderPracticeScreen() : renderHomeScreen();
+      const modalHTML = renderVocabModal() + renderVoiceModal();
+      const toastHTML = `
+        <div
+          id="app-toast"
+          class="${state.toastMsg ? '' : 'hidden'} absolute bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#1e3a5f]/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg whitespace-nowrap pointer-events-none"
+        >
+          ${state.toastMsg || ''}
+        </div>
+      `;
+
+      app.innerHTML = screenHTML + modalHTML + toastHTML;
+    }
+
+    function bindDelegatedEvents() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      app.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+
+        switch (action) {
+          case 'start-mode':
+            startPractice(btn.dataset.mode || 'all');
+            break;
+
+          case 'go-home':
+            clearTimeout(advanceTimer);
+            destroyHanziWriter();
+            state.screen = 'home';
+            render();
+            break;
+
+          case 'open-vocab-modal':
+            state.activeModal = 'vocab';
+            if (btn.dataset.tab) state.modalTab = btn.dataset.tab;
+            render();
+            break;
+
+          case 'open-voice-modal':
+            state.activeModal = 'voice';
+            render();
+            break;
+
+          case 'close-modal':
+            state.activeModal = 'none';
+            render();
+            break;
+
+          case 'select-voice':
+            state.prefs.voiceURI = btn.dataset.voiceUri || '';
+            saveAppState();
+            state.activeModal = 'none';
+            render();
+            speakCantonese('你好，準備好默書未呀？');
+            break;
+
+          case 'reset-mastery':
+            state.masteredIds.clear();
+            saveAppState();
+            showToast('🔄 已重設掌握進度');
+            render();
+            break;
+
+          case 'modal-tab':
+            state.modalTab = btn.dataset.tab || 'all';
+            render();
+            break;
+
+          case 'modal-speak':
+            speakCantonese(btn.dataset.text || '');
+            break;
+
+          case 'modal-practice-item':
+            startPractice('single', btn.dataset.id);
+            break;
+
+          case 'toggle-tricky': {
+            const id = btn.dataset.id;
+            if (!id) break;
+            if (state.trickyIds.has(id)) {
+              state.trickyIds.delete(id);
+              showToast('已從難字重溫移除');
+            } else {
+              state.trickyIds.add(id);
+              showToast('⭐ 已加入難字重溫！');
+            }
+            saveAppState();
+            render();
+            if (state.screen === 'practice' && state.step === 2) {
+              initCharacterWriter();
+            }
+            break;
+          }
+
+          case 'toggle-speed':
+            state.prefs.speechRate = state.prefs.speechRate === 1.0 ? 0.7 : 1.0;
+            saveAppState();
+            showToast(state.prefs.speechRate === 1.0 ? '🔊 語速：1.0x 正常' : '🐢 語速：0.7x 慢讀');
+            render();
+            if (state.screen === 'practice' && state.step === 2) {
+              initCharacterWriter();
+            }
+            break;
+
+          case 'test-audio':
+            speakCantonese('坐玻璃底船看珊瑚');
+            break;
+
+          case 'play-audio': {
+            const item = state.queue[state.currentIndex];
+            if (item) speakCantonese(item.text);
+            break;
+          }
+
+          case 'switch-step': {
+            const targetStep = Number(btn.dataset.step);
+            if (targetStep === 1) {
+              clearTimeout(advanceTimer);
+              destroyHanziWriter();
+              state.step = 1;
+              render();
+            } else if (targetStep === 2) {
+              goToStep2(state.charIndex || 0);
+            }
+            break;
+          }
+
+          case 'tap-tile':
+            handlePoolTileTap(Number(btn.dataset.poolIndex));
+            break;
+
+          case 'reset-step1':
+            resetStep1();
+            break;
+
+          case 'next-item':
+            clearTimeout(advanceTimer);
+            if (state.currentIndex < state.queue.length - 1) {
+              state.currentIndex += 1;
+              loadCurrentItem();
+            } else {
+              showToast('🏆 已完成本輪全部默書練習！');
+              destroyHanziWriter();
+              state.screen = 'home';
+              render();
+            }
+            break;
+
+          case 'select-char':
+            goToStep2(Number(btn.dataset.index));
+            break;
+
+          case 'hw-demo':
+            animateStrokeDemo();
+            break;
+
+          case 'hw-reset':
+            resetCurrentCharacter();
+            break;
+
+          case 'hw-outline':
+            toggleOutline();
+            break;
+
+          case 'hw-toggle-mode':
+            toggleHwMode();
+            break;
+
+          case 'hw-pen-width':
+            togglePenWidth();
+            break;
+
+          case 'hw-next-char':
+            advanceToNextCharOrItem();
+            break;
+        }
+      });
+
+      app.addEventListener('input', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        if (target.dataset.action === 'modal-search') {
+          state.modalSearch = target.value;
+          const cursorPos = target.selectionStart;
+          render();
+          const newInput = document.querySelector('[data-action="modal-search"]');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(cursorPos, cursorPos);
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      bindDelegatedEvents();
+      render();
+    });
+  </script>
+</body>
+</html>
