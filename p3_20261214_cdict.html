@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MCSPS P3C Dictation - 《坐玻璃底船看珊瑚》 (v13 HK EDB Patch)</title>
+  <title>MCSPS P3 中文默書衝刺 — v16 (記憶畫像+盲寫)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- HanziWriter v3.5 for Authentic Make Me a Hanzi Vector Stroke Order & Direction -->
+  <!-- HanziWriter v3.5 for Authentic Vector Stroke Order & Direction -->
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
   <!-- Google Fonts: Inter & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --sky-bg: #eef7ff;
-      --sky-card: #ffffff;
-      --sky-soft: #dff0ff;
-      --sky-border: #bae0ff;
-      --sky-primary: #3b9eff;
-      --sky-deep: #1d74d8;
-      --pink-accent: #ff8fb8;
-      --gold-accent: #f59e0b;
-      --ink-main: #1e3a5f;
+      --bg-sky: #F0F8FF;
+      --card-white: #FFFFFF;
+      --border-sky: #BAE6FD;
+      --accent-sky: #0284C7;
+      --accent-light: #38BDF8;
+      --accent-pink: #F472B6;
+      --accent-gold: #FACC15;
+      --accent-emerald: #10B981;
+      --ink-main: #0F294A;
     }
 
     * {
@@ -37,18 +37,17 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: linear-gradient(180deg, #d8eeff 0%, #f4faff 55%, #e6f4ff 100%);
+      background: linear-gradient(180deg, #E0F2FE 0%, #F0F8FF 55%, #E0F2FE 100%);
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--ink-main);
       user-select: none;
     }
 
-    /* KaiTi / BiauKai font stack for authentic Traditional Chinese school stroke forms */
     .font-kaiti {
       font-family: 'BiauKai', 'DFKai-SB', 'KaiTi', 'STKaiti', '標楷體', 'Noto Sans TC', serif;
     }
 
-    /* Ensure buttons and nested icons never swallow touch events */
+    /* Unified touch-safe rule: buttons & action triggers never let children swallow taps */
     button, [data-action] {
       touch-action: manipulation;
       cursor: pointer;
@@ -57,7 +56,6 @@
       pointer-events: none;
     }
 
-    /* Gentle shake animation for wrong tile tap */
     @keyframes gentleShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-6px); }
@@ -70,55 +68,55 @@
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.88); opacity: 0; }
+      0% { transform: scale(0.9); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes floatCloud {
+    @keyframes floatPuppy {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2.5px); }
     }
     .animate-float {
-      animation: floatCloud 3.2s ease-in-out infinite;
+      animation: floatPuppy 3s ease-in-out infinite;
     }
 
-    /* Custom subtle scrollbar only inside modal list */
     .modal-scroll::-webkit-scrollbar {
       width: 5px;
     }
     .modal-scroll::-webkit-scrollbar-thumb {
-      background: #b7dcff;
+      background: #BAE6FD;
       border-radius: 9999px;
     }
   </style>
 </head>
 <body class="flex items-center justify-center">
-  <!-- Main Mobile-First Container (Max 420px, 100dvh, zero page scroll) -->
-  <div id="app" class="relative w-full max-w-[420px] h-[100dvh] bg-[#f6fbff] sm:rounded-[28px] sm:h-[96dvh] sm:border-2 sm:border-[#bfe2ff] shadow-xl flex flex-col overflow-hidden">
-    <!-- App content rendered dynamically here -->
+  <!-- Mobile-First Single-Screen App Shell (max-w-420px, height 100dvh, zero page scroll) -->
+  <div id="app" class="relative w-full max-w-[420px] h-[100dvh] bg-[#F0F8FF] sm:rounded-[28px] sm:h-[96dvh] sm:border-2 sm:border-[#BAE6FD] shadow-xl flex flex-col overflow-hidden">
+    <!-- Rendered dynamically -->
   </div>
 
   <script>
     /**
      * =========================================================================
-     * MCSPS P3C Chinese Dictation App — 《坐玻璃底船看珊瑚》 (v13 HK EDB Patch)
-     * - Option A: HK_EDB_STROKE_OVERRIDES Hook + Official HK EDB Lookup Link
-     * - Complete 32-Item Curriculum (29 Words incl. 19 Sheet Items + 3 Sentences)
-     * - Bilingual Traditional Chinese + English Meanings
-     * - Step 1 Smart Distractor Character & Phrase Bank
-     * - Cantonese (zh-HK) Web Speech API + Device Voice Picker Modal
+     * MCSPS P3 中文默書衝刺 — Version 16 (記憶畫像+盲寫)
+     * 1. Default Hidden Handwriting Guideline (`showOutline = false` per character)
+     *    so Celine recalls stroke structure from memory before tapping hint.
+     * 2. Bespoke Offline SVG Meaning Illustrations + Visual Memory Cues for all
+     *    36 items (26 Chapter Sprint items + 10 Monday 背默 items).
+     * 3. Strictly separated Chapter Sprint (26) vs Monday 背默 (10).
+     * 4. Option 1 HanziWriter v3.5 + HK EDB Stroke Patch + Offline KaiTi Fallback.
      * =========================================================================
      */
 
     // -------------------------------------------------------------------------
-    // 1. SAFE LOCALSTORAGE HELPERS
+    // 1. LOCALSTORAGE PERSISTENCE
     // -------------------------------------------------------------------------
     const STORAGE_KEYS = {
-      STATE: 'mcsps_p3c_v13_state',
-      HW_CACHE: 'mcsps_p3c_hw_cache_v13'
+      PROGRESS: 'mcsps_p3c_v16_progress',
+      HW_CACHE: 'mcsps_p3c_hw_cache_v16'
     };
 
     function safeGetJSON(key, fallback) {
@@ -140,22 +138,11 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. HK EDB STROKE ORDER PATCH HOOK (OPTION A) & RADICAL / DISTRACTOR MAPS
+    // 2. HK EDB STROKE OVERRIDE PATCH HOOK
     // -------------------------------------------------------------------------
-    /**
-     * HK_EDB_STROKE_OVERRIDES:
-     * Reorders `strokes` and `medians` arrays from Make Me a Hanzi JSON
-     * to match Hong Kong Education Bureau (《香港小學學習字詞表》) stroke order
-     * rules whenever HK primary school stroke order differs from Mainland/TW data.
-     * Example: In HK EDB standard, '王' / '王'-radical characters write
-     * Horizontal -> Horizontal -> Vertical -> Bottom Horizontal ([0, 1, 2, 3]),
-     * whereas some datasets write Horizontal -> Vertical -> Horizontal -> Horizontal.
-     * You can add any character's 0-based index permutation array here anytime.
-     */
     const HK_EDB_STROKE_OVERRIDES = {
-      // Example permutation entries (0-based stroke index order for HK EDB standard):
-      // '方': [0, 1, 3, 2], // 點、橫、撇、橫折鉤 (HK EDB standard)
-      // '王': [0, 1, 2, 3], // 橫、橫、豎、橫
+      // 0-based index permutations matching Hong Kong Education Bureau
+      // (《香港小學學習字詞表》) stroke order rules when needed.
     };
 
     function applyHkEdbStrokePatch(char, rawData) {
@@ -166,8 +153,8 @@
       if (!Array.isArray(order) || order.length !== rawData.strokes.length) {
         return rawData;
       }
-      const isValidPerm = order.every(idx => Number.isInteger(idx) && idx >= 0 && idx < rawData.strokes.length);
-      if (!isValidPerm) return rawData;
+      const valid = order.every(idx => Number.isInteger(idx) && idx >= 0 && idx < rawData.strokes.length);
+      if (!valid) return rawData;
 
       return {
         ...rawData,
@@ -177,206 +164,406 @@
       };
     }
 
-    const RADICAL_MAP = {
-      '玻': [{ p: '王', c: '#2563eb' }, { p: '皮', c: '#e11d48' }],
-      '璃': [{ p: '王', c: '#2563eb' }, { p: '离', c: '#059669' }],
-      '透': [{ p: '秀', c: '#059669' }, { p: '辶', c: '#2563eb' }],
-      '明': [{ p: '日', c: '#e11d48' }, { p: '月', c: '#2563eb' }],
-      '碼': [{ p: '石', c: '#2563eb' }, { p: '馬', c: '#e11d48' }],
-      '頭': [{ p: '豆', c: '#059669' }, { p: '頁', c: '#2563eb' }],
-      '珊': [{ p: '王', c: '#2563eb' }, { p: '冊', c: '#d97706' }],
-      '瑚': [{ p: '王', c: '#2563eb' }, { p: '古', c: '#059669' }, { p: '月', c: '#7c3aed' }],
-      '驚': [{ p: '敬', c: '#059669' }, { p: '攵', c: '#d97706' }, { p: '馬', c: '#e11d48' }],
-      '歎': [{ p: '𦰩', c: '#d97706' }, { p: '欠', c: '#2563eb' }],
-      '色': [{ p: '⺈', c: '#e11d48' }, { p: '巴', c: '#2563eb' }],
-      '彩': [{ p: '采', c: '#059669' }, { p: '彡', c: '#2563eb' }],
-      '觸': [{ p: '角', c: '#2563eb' }, { p: '蜀', c: '#e11d48' }],
-      '手': [{ p: '㇒', c: '#059669' }, { p: '二', c: '#2563eb' }, { p: '亅', c: '#e11d48' }],
-      '珍': [{ p: '王', c: '#2563eb' }, { p: '㐱', c: '#d97706' }],
-      '稀': [{ p: '禾', c: '#059669' }, { p: '希', c: '#7c3aed' }],
-      '低': [{ p: '亻', c: '#2563eb' }, { p: '氐', c: '#059669' }],
-      '沉': [{ p: '氵', c: '#2563eb' }, { p: '冘', c: '#7c3aed' }],
-      '修': [{ p: '攸', c: '#2563eb' }, { p: '彡', c: '#059669' }],
-      '剪': [{ p: '前', c: '#2563eb' }, { p: '刀', c: '#e11d48' }],
-      '船': [{ p: '舟', c: '#2563eb' }, { p: '㕣', c: '#059669' }],
-      '艙': [{ p: '舟', c: '#2563eb' }, { p: '倉', c: '#d97706' }],
-      '欣': [{ p: '斤', c: '#2563eb' }, { p: '欠', c: '#059669' }],
-      '賞': [{ p: '尚', c: '#059669' }, { p: '貝', c: '#d97706' }],
-      '奇': [{ p: '大', c: '#2563eb' }, { p: '可', c: '#059669' }],
-      '特': [{ p: '牜', c: '#059669' }, { p: '寺', c: '#2563eb' }],
-      '鮮': [{ p: '魚', c: '#2563eb' }, { p: '羊', c: '#059669' }],
-      '豔': [{ p: '豐', c: '#e11d48' }, { p: '色', c: '#2563eb' }],
-      '麗': [{ p: '丽', c: '#059669' }, { p: '鹿', c: '#d97706' }],
-      '搖': [{ p: '扌', c: '#2563eb' }, { p: '䍃', c: '#059669' }],
-      '晃': [{ p: '日', c: '#e11d48' }, { p: '光', c: '#2563eb' }],
-      '海': [{ p: '氵', c: '#2563eb' }, { p: '每', c: '#059669' }],
-      '底': [{ p: '广', c: '#2563eb' }, { p: '氐', c: '#059669' }],
-      '保': [{ p: '亻', c: '#2563eb' }, { p: '呆', c: '#059669' }],
-      '護': [{ p: '言', c: '#2563eb' }, { p: '蒦', c: '#059669' }],
-      '惹': [{ p: '若', c: '#059669' }, { p: '心', c: '#e11d48' }],
-      '來': [{ p: '木', c: '#059669' }, { p: '人人', c: '#2563eb' }],
-      '悄': [{ p: '忄', c: '#e11d48' }, { p: '肖', c: '#2563eb' }],
-      '話': [{ p: '言', c: '#2563eb' }, { p: '舌', c: '#059669' }],
-      '樹': [{ p: '木', c: '#059669' }, { p: '尌', c: '#d97706' }],
-      '叢': [{ p: '丵', c: '#059669' }, { p: '取', c: '#2563eb' }],
-      '否': [{ p: '不', c: '#e11d48' }, { p: '口', c: '#2563eb' }],
-      '則': [{ p: '貝', c: '#d97706' }, { p: '刂', c: '#2563eb' }],
-      '觀': [{ p: '雚', c: '#059669' }, { p: '見', c: '#2563eb' }],
-      '光': [{ p: '⺌', c: '#d97706' }, { p: '兀', c: '#2563eb' }],
-      '怪': [{ p: '忄', c: '#e11d48' }, { p: '圣', c: '#059669' }],
-      '不': [{ p: '一', c: '#2563eb' }, { p: '小', c: '#059669' }],
-      '得': [{ p: '彳', c: '#2563eb' }, { p: '旦', c: '#d97706' }, { p: '寸', c: '#e11d48' }],
-      '中': [{ p: '口', c: '#2563eb' }, { p: '丨', c: '#e11d48' }],
-      '華': [{ p: '艹', c: '#059669' }, { p: '垂', c: '#d97706' }],
-      '扁': [{ p: '戶', c: '#2563eb' }, { p: '冊', c: '#d97706' }],
-      '腦': [{ p: '月', c: '#e11d48' }, { p: '巛', c: '#2563eb' }, { p: '囟', c: '#059669' }],
-      '西': [{ p: '一', c: '#2563eb' }, { p: '覀', c: '#059669' }],
-      '貢': [{ p: '工', c: '#2563eb' }, { p: '貝', c: '#d97706' }],
-      '下': [{ p: '一', c: '#2563eb' }, { p: '卜', c: '#e11d48' }],
-      '灣': [{ p: '氵', c: '#2563eb' }, { p: '彎', c: '#e11d48' }],
-      '製': [{ p: '制', c: '#2563eb' }, { p: '衣', c: '#e11d48' }],
-      '成': [{ p: '戊', c: '#2563eb' }, { p: '𠃌', c: '#059669' }],
-      '這': [{ p: '言', c: '#e11d48' }, { p: '辶', c: '#2563eb' }],
-      '艘': [{ p: '舟', c: '#2563eb' }, { p: '叟', c: '#d97706' }],
-      '是': [{ p: '日', c: '#e11d48' }, { p: '疋', c: '#2563eb' }],
-      '用': [{ p: '冂', c: '#2563eb' }, { p: '丰', c: '#059669' }],
-      '的': [{ p: '白', c: '#2563eb' }, { p: '勺', c: '#059669' }],
-      '形': [{ p: '开', c: '#2563eb' }, { p: '彡', c: '#059669' }],
-      '態': [{ p: '能', c: '#2563eb' }, { p: '心', c: '#e11d48' }],
-      '各': [{ p: '夂', c: '#059669' }, { p: '口', c: '#2563eb' }],
-      '異': [{ p: '田', c: '#d97706' }, { p: '共', c: '#2563eb' }],
-      '我': [{ p: '手', c: '#059669' }, { p: '戈', c: '#e11d48' }],
-      '們': [{ p: '亻', c: '#2563eb' }, { p: '門', c: '#059669' }],
-      '要': [{ p: '覀', c: '#2563eb' }, { p: '女', c: '#e11d48' }],
-      '好': [{ p: '女', c: '#e11d48' }, { p: '子', c: '#2563eb' }],
-      '洋': [{ p: '氵', c: '#2563eb' }, { p: '羊', c: '#059669' }],
-      '生': [{ p: '丿', c: '#059669' }, { p: '土', c: '#2563eb' }],
-      '物': [{ p: '牜', c: '#059669' }, { p: '勿', c: '#2563eb' }]
+    // -------------------------------------------------------------------------
+    // 3. RADICAL BREAKDOWN (`CHAR_META`) & TAILORED DISTRACTOR MAP
+    // -------------------------------------------------------------------------
+    const CHAR_META = {
+      '隨': [{ p: '阜', c: '#0284C7' }, { p: '有', c: '#10B981' }, { p: '辶', c: '#F472B6' }],
+      '着': [{ p: '⺶', c: '#10B981' }, { p: '目', c: '#0284C7' }],
+      '回': [{ p: '囗', c: '#0284C7' }, { p: '口', c: '#F472B6' }],
+      '答': [{ p: '竹', c: '#10B981' }, { p: '合', c: '#0284C7' }],
+      '駛': [{ p: '馬', c: '#0284C7' }, { p: '史', c: '#F472B6' }],
+      '出': [{ p: '山', c: '#10B981' }, { p: '凵', c: '#0284C7' }],
+      '珍': [{ p: '王', c: '#0284C7' }, { p: '㐱', c: '#D97706' }],
+      '稀': [{ p: '禾', c: '#10B981' }, { p: '希', c: '#7C3AED' }],
+      '驚': [{ p: '敬', c: '#10B981' }, { p: '攵', c: '#D97706' }, { p: '馬', c: '#F472B6' }],
+      '歎': [{ p: '𦰩', c: '#D97706' }, { p: '欠', c: '#0284C7' }],
+      '一': [{ p: '一', c: '#0284C7' }],
+      '定': [{ p: '宀', c: '#0284C7' }, { p: '疋', c: '#10B981' }],
+      '要': [{ p: '覀', c: '#0284C7' }, { p: '女', c: '#F472B6' }],
+      '望': [{ p: '亡', c: '#F472B6' }, { p: '月', c: '#0284C7' }, { p: '王', c: '#10B981' }],
+      '向': [{ p: '丿', c: '#10B981' }, { p: '冂', c: '#0284C7' }, { p: '口', c: '#D97706' }],
+      '就': [{ p: '京', c: '#0284C7' }, { p: '尤', c: '#F472B6' }],
+      '會': [{ p: '人', c: '#10B981' }, { p: '曽', c: '#0284C7' }, { p: '日', c: '#D97706' }],
+      '從': [{ p: '彳', c: '#0284C7' }, { p: '从', c: '#10B981' }, { p: '龰', c: '#F472B6' }],
+      '球': [{ p: '王', c: '#0284C7' }, { p: '求', c: '#D97706' }],
+      '狀': [{ p: '爿', c: '#0284C7' }, { p: '犬', c: '#F472B6' }],
+      '香': [{ p: '禾', c: '#10B981' }, { p: '日', c: '#D97706' }],
+      '港': [{ p: '氵', c: '#0284C7' }, { p: '巷', c: '#10B981' }],
+      '圓': [{ p: '囗', c: '#0284C7' }, { p: '員', c: '#D97706' }],
+      '丁': [{ p: '一', c: '#0284C7' }, { p: '亅', c: '#F472B6' }],
+      '消': [{ p: '氵', c: '#0284C7' }, { p: '肖', c: '#10B981' }],
+      '失': [{ p: '丿', c: '#10B981' }, { p: '夫', c: '#0284C7' }],
+      '腦': [{ p: '月', c: '#F472B6' }, { p: '巛', c: '#0284C7' }, { p: '凶', c: '#10B981' }],
+      '袋': [{ p: '代', c: '#0284C7' }, { p: '衣', c: '#F472B6' }],
+      '世': [{ p: '廿', c: '#10B981' }, { p: '乚', c: '#0284C7' }],
+      '界': [{ p: '田', c: '#D97706' }, { p: '介', c: '#0284C7' }],
+      '豔': [{ p: '豐', c: '#F472B6' }, { p: '色', c: '#0284C7' }],
+      '麗': [{ p: '丽', c: '#10B981' }, { p: '鹿', c: '#D97706' }],
+      '游': [{ p: '氵', c: '#0284C7' }, { p: '斿', c: '#10B981' }],
+      '過': [{ p: '咼', c: '#10B981' }, { p: '辶', c: '#0284C7' }],
+      '帶': [{ p: '丗', c: '#10B981' }, { p: '冖', c: '#0284C7' }, { p: '巾', c: '#D97706' }],
+      '艘': [{ p: '舟', c: '#0284C7' }, { p: '叟', c: '#D97706' }],
+      '不': [{ p: '一', c: '#0284C7' }, { p: '小', c: '#10B981' }],
+      '約': [{ p: '糹', c: '#0284C7' }, { p: '勺', c: '#10B981' }],
+      '而': [{ p: '一', c: '#0284C7' }, { p: '而', c: '#10B981' }],
+      '同': [{ p: '冂', c: '#0284C7' }, { p: '一', c: '#10B981' }, { p: '口', c: '#D97706' }],
+      '卻': [{ p: '去', c: '#0284C7' }, { p: '卩', c: '#F472B6' }],
+      '珊': [{ p: '王', c: '#0284C7' }, { p: '冊', c: '#D97706' }],
+      '瑚': [{ p: '王', c: '#0284C7' }, { p: '古', c: '#10B981' }, { p: '月', c: '#7C3AED' }],
+      '羣': [{ p: '君', c: '#0284C7' }, { p: '羊', c: '#10B981' }],
+      '惹': [{ p: '若', c: '#10B981' }, { p: '心', c: '#F472B6' }],
+      '來': [{ p: '木', c: '#10B981' }, { p: '人人', c: '#0284C7' }],
+      '碼': [{ p: '石', c: '#0284C7' }, { p: '馬', c: '#F472B6' }],
+      '頭': [{ p: '豆', c: '#10B981' }, { p: '頁', c: '#0284C7' }],
+      '忽': [{ p: '勿', c: '#0284C7' }, { p: '心', c: '#F472B6' }],
+      '然': [{ p: '肰', c: '#10B981' }, { p: '灬', c: '#F472B6' }],
+      '製': [{ p: '制', c: '#0284C7' }, { p: '衣', c: '#F472B6' }],
+      '成': [{ p: '戊', c: '#0284C7' }, { p: '𠃌', c: '#10B981' }],
+      '體': [{ p: '骨', c: '#0284C7' }, { p: '豐', c: '#F472B6' }],
+      '諒': [{ p: '言', c: '#0284C7' }, { p: '京', c: '#10B981' }],
+      '關': [{ p: '門', c: '#0284C7' }, { p: '𢇇', c: '#D97706' }],
+      '懷': [{ p: '忄', c: '#F472B6' }, { p: '褱', c: '#0284C7' }],
+      '語': [{ p: '言', c: '#0284C7' }, { p: '吾', c: '#10B981' }],
+      '重': [{ p: '千', c: '#D97706' }, { p: '里', c: '#0284C7' }],
+      '心': [{ p: '㇒', c: '#10B981' }, { p: '卧鉤', c: '#F472B6' }],
+      '長': [{ p: '镸', c: '#0284C7' }, { p: '㇏', c: '#F472B6' }],
+      '感': [{ p: '咸', c: '#0284C7' }, { p: '心', c: '#F472B6' }],
+      '激': [{ p: '氵', c: '#0284C7' }, { p: '敫', c: '#10B981' }],
+      '愛': [{ p: '爫', c: '#D97706' }, { p: '冖', c: '#0284C7' }, { p: '心', c: '#F472B6' }, { p: '夂', c: '#10B981' }],
+      '護': [{ p: '言', c: '#0284C7' }, { p: '蒦', c: '#10B981' }],
+      '分': [{ p: '八', c: '#10B981' }, { p: '刀', c: '#0284C7' }],
+      '享': [{ p: '亠', c: '#0284C7' }, { p: '口', c: '#D97706' }, { p: '子', c: '#F472B6' }],
+      '志': [{ p: '士', c: '#0284C7' }, { p: '心', c: '#F472B6' }],
+      '道': [{ p: '首', c: '#10B981' }, { p: '辶', c: '#0284C7' }],
+      '合': [{ p: '人', c: '#0284C7' }, { p: '一', c: '#10B981' }, { p: '口', c: '#D97706' }],
+      '扶': [{ p: '扌', c: '#0284C7' }, { p: '夫', c: '#10B981' }],
+      '持': [{ p: '扌', c: '#0284C7' }, { p: '寺', c: '#D97706' }],
+      '友': [{ p: '𠂇', c: '#0284C7' }, { p: '又', c: '#F472B6' }]
     };
 
     const DISTRACTOR_MAP = {
-      '玻璃': ['波', '坡', '離', '披'],
-      '透明': ['秀', '誘', '朋', '朗'],
-      '碼頭': ['媽', '螞', '頂', '領'],
-      '驚歎': ['敬', '警', '嘆', '難'],
-      '色彩': ['巴', '採', '菜', '形'],
-      '豔麗': ['豐', '色', '鹿', '灑'],
-      '觸手': ['角', '獨', '毛', '乎'],
+      '隨着': ['追', '髓', '看', '者'],
+      '回答': ['同', '向', '合', '給'],
+      '駛出': ['使', '史', '山', '士'],
       '珍稀': ['診', '趁', '希', '看'],
-      '低沉': ['底', '紙', '枕', '洗'],
-      '修剪': ['條', '循', '前', '煎'],
-      '珊瑚': ['刪', '胡', '湖', '班'],
-      '船艙': ['沿', '般', '倉', '槍'],
-      '欣賞': ['斤', '歡', '常', '當'],
-      '奇特': ['可', '椅', '寺', '持'],
-      '鮮豔': ['魚', '羊', '豐', '色'],
-      '搖晃': ['遙', '謠', '光', '荒'],
-      '海底': ['每', '梅', '低', '紙'],
-      '保護': ['呆', '寶', '獲', '雀'],
-      '惹來': ['若', '苦', '夾', '米'],
-      '悄悄話': ['消', '梢', '活', '甜'],
-      '樹叢': ['村', '對', '取', '眾'],
-      '否則': ['不', '古', '側', '測'],
-      '觀光': ['歡', '勸', '先', '元'],
-      '怪不得': ['聖', '經', '德', '待'],
-      '中華扁腦': ['垂', '葉', '編', '惱'],
-      '西貢': ['四', '要', '工', '員'],
-      '海下灣': ['梅', '每', '彎', '變'],
+      '驚歎': ['敬', '警', '嘆', '難'],
+      '一定要': ['走', '是', '西', '安'],
+      '望向': ['忘', '忙', '同', '問'],
+      '就會從': ['京', '尤', '曾', '徒'],
+      '球狀': ['求', '救', '壯', '妝'],
+      '香港': ['禾', '日', '巷', '海'],
+      '圓丁': ['園', '員', '下', '于'],
+      '消失': ['悄', '梢', '夫', '先'],
+      '腦袋': ['惱', '瑙', '代', '裝'],
+      '世界': ['也', '廿', '介', '田'],
+      '豔麗': ['豐', '色', '鹿', '灑'],
+      '游過': ['遊', '放', '遇', '邊'],
+      '帶回': ['常', '幫', '同', '向'],
+      '艘': ['搜', '嫂', '瘦', '船'],
+      '不約而同': ['釣', '酌', '面', '向'],
+      '卻': ['去', '脚', '即', '節'],
+      '珊瑚': ['刪', '冊', '胡', '湖'],
+      '一羣': ['群', '君', '羊', '二'],
+      '惹來': ['若', '熱', '苦', '米'],
+      '碼頭': ['媽', '瑪', '頂', '領'],
+      '忽然': ['物', '匆', '燃', '照'],
       '製成': ['制', '裂', '城', '盛'],
-      '這艘': ['過', '迎', '搜', '瘦']
+      '體諒': ['骨', '禮', '涼', '京'],
+      '關懷': ['開', '間', '壞', '杯'],
+      '語重心長': ['話', '千', '必', '張'],
+      '感激': ['感', '減', '邀', '繳'],
+      '愛護': ['受', '暖', '獲', '穫'],
+      '分享': ['份', '粉', '亭', '亮'],
+      '志同道合': ['士', '向', '導', '答'],
+      '扶持': ['夫', '撫', '特', '詩'],
+      '關心': ['開', '問', '必', '思'],
+      '友愛': ['反', '有', '受', '暖']
     };
 
     // -------------------------------------------------------------------------
-    // 3. COMPLETE 32-ITEM CURRICULUM (29 詞語 + 3 默句, Bilingual TC + English)
+    // 4. CURRICULUM: 36 ITEMS WITH BESPOKE MEANING ILLUSTRATIONS (NO TEXT LEAKS!)
     // -------------------------------------------------------------------------
     const CURRICULUM = [
-      // --- 18 Core Chapter Words (8 shared with handwritten sheets tagged sheet19: true) ---
-      { id: 'w01', type: 'word', sheet19: true, text: '玻璃', en: 'glass', meaning: 'glass（透明硬質材料，船底用玻璃製成方便看海底。）', note: '兩字都是「王」字旁，留意「璃」右邊是「离」而非「離」。' },
-      { id: 'w02', type: 'word', sheet19: true, text: '透明', en: 'transparent', meaning: 'transparent（光線可以穿過，能看清另一邊的物體。）', note: '「透」先寫「秀」，最後寫「辶」。' },
-      { id: 'w03', type: 'word', sheet19: false, text: '碼頭', en: 'pier / wharf', meaning: 'pier / wharf（海邊供船隻停泊和乘客上落的地方。）', note: '「碼」是石字旁「石」+「馬」；「頭」右邊是「頁」。' },
-      { id: 'w04', type: 'word', sheet19: true, text: '驚歎', en: 'marvel / exclaim in admiration', meaning: 'marvel / exclaim（驚訝而讚歎。）', note: '「驚」上「敬」下「馬」；「歎」右邊是「欠」。' },
-      { id: 'w05', type: 'word', sheet19: false, text: '色彩', en: 'colors / hues', meaning: 'colors / hues（各種美麗的顏色。）', note: '「彩」左邊是「采」，右邊有三撇「彡」。' },
-      { id: 'w06', type: 'word', sheet19: true, text: '豔麗', en: 'gorgeous / vibrant', meaning: 'gorgeous / vibrant（色彩鮮明美麗。）', note: '「豔」左邊是「豐」、右邊是「色」；「麗」上面是「丽」。' },
-      { id: 'w07', type: 'word', sheet19: false, text: '觸手', en: 'tentacles', meaning: 'tentacles（海洋生物用來感覺或捕食的長條形器官。）', note: '「觸」左邊是「角」字旁，右邊是「蜀」。' },
-      { id: 'w08', type: 'word', sheet19: true, text: '珍稀', en: 'rare and precious', meaning: 'rare and precious（珍貴而稀少。）', note: '「珍」= 王+㐱；「稀」= 禾+希。' },
-      { id: 'w09', type: 'word', sheet19: true, text: '低沉', en: 'low and deep (voice)', meaning: 'low and deep（聲音壓得低而深沉。）', note: '「低」右邊「氐」下面有一點；「沉」是三點水。' },
-      { id: 'w10', type: 'word', sheet19: true, text: '修剪', en: 'trim / prune', meaning: 'trim / prune（用剪刀修飾剪裁，使整齊美觀。）', note: '「修」中間有一豎「丨」，右邊三撇「彡」；「剪」下面是「刀」。' },
-      { id: 'w11', type: 'word', sheet19: true, text: '珊瑚', en: 'coral', meaning: 'coral（生長在溫暖淺海中的海洋生物群體，形狀多姿多彩。）', note: '「珊」= 王+冊；「瑚」= 王+古+月。' },
-      { id: 'w12', type: 'word', sheet19: false, text: '船艙', en: 'ship cabin', meaning: 'ship cabin（船隻內部載人或裝貨的空間。）', note: '兩字都是「舟」字旁；「艙」右邊是「倉」。' },
-      { id: 'w13', type: 'word', sheet19: false, text: '欣賞', en: 'appreciate / admire', meaning: 'appreciate / admire（享受美好的事物，領略其中的趣味。）', note: '「欣」= 斤+欠；「賞」= 尚+貝。' },
-      { id: 'w14', type: 'word', sheet19: false, text: '奇特', en: 'unusual / peculiar', meaning: 'unusual / peculiar（奇怪而特別。）', note: '「奇」= 大+可；「特」牛字旁「牜」+「寺」。' },
-      { id: 'w15', type: 'word', sheet19: false, text: '鮮豔', en: 'bright and colorful', meaning: 'bright and colorful（色彩明亮而美麗。）', note: '「鮮」= 魚+羊；「豔」= 豐+色。' },
-      { id: 'w16', type: 'word', sheet19: false, text: '搖晃', en: 'sway / rock', meaning: 'sway / rock（左右擺動、晃動。）', note: '「搖」提手旁「扌」；「晃」上面是「日」、下面是「光」。' },
-      { id: 'w17', type: 'word', sheet19: false, text: '海底', en: 'seabed / ocean floor', meaning: 'seabed（海洋的底部。）', note: '「海」三點水+每；「底」下面有一點，別漏寫！' },
-      { id: 'w18', type: 'word', sheet19: false, text: '保護', en: 'protect', meaning: 'protect（愛護並使免受損害。）', note: '「保」亻+呆；「護」言字旁+蒦。' },
-
-      // --- 11 Additional Vocabulary Words from Celine's Handwritten Sheets (All sheet19: true) ---
-      { id: 'w19', type: 'word', sheet19: true, text: '惹來', en: 'attract / provoke', meaning: 'attract / provoke（招引、引起遊客的驚歎。）', note: '「惹」上面是「若」、下面是「心」。' },
-      { id: 'w20', type: 'word', sheet19: true, text: '悄悄話', en: 'whispered words', meaning: 'whispered words（低聲細語、不讓別人聽見的話。）', note: '「悄」是豎心旁「忄」+「肖」。' },
-      { id: 'w21', type: 'word', sheet19: true, text: '樹叢', en: 'thicket / bush cluster', meaning: 'thicket / cluster（茂密生長在一起的樹木或珊瑚群。）', note: '「叢」下面是一個「取」字。' },
-      { id: 'w22', type: 'word', sheet19: true, text: '否則', en: 'otherwise', meaning: 'otherwise（如果不是這樣，就會……。）', note: '「否」= 不+口；「則」= 貝+刂。' },
-      { id: 'w23', type: 'word', sheet19: true, text: '觀光', en: 'sightseeing', meaning: 'sightseeing（參觀遊覽各地的風景名勝。）', note: '「觀」左邊是「雚」、右邊是「見」。' },
-      { id: 'w24', type: 'word', sheet19: true, text: '怪不得', en: 'no wonder', meaning: 'no wonder（難怪、明白了原因後不再覺得奇怪。）', note: '「怪」= 忄+圣；「得」= 彳+旦+寸。' },
-      { id: 'w25', type: 'word', sheet19: true, text: '中華扁腦', en: 'Chinese brain coral', meaning: 'Chinese brain coral（一種形狀像大腦溝紋的珍貴石珊瑚。）', note: '「華」草字頭+垂；「扁」戶+冊；「腦」月字旁。' },
-      { id: 'w26', type: 'word', sheet19: true, text: '西貢', en: 'Sai Kung', meaning: 'Sai Kung（香港新界東部的海濱地區，有「香港後花園」之稱。）', note: '「貢」上面是「工」、下面是「貝」。' },
-      { id: 'w27', type: 'word', sheet19: true, text: '海下灣', en: 'Hoi Ha Wan', meaning: 'Hoi Ha Wan（位於西貢的海岸公園，以清澈海水和珊瑚群聞名。）', note: '「灣」筆畫較多：氵+ 彎（絲言絲+弓）。' },
-      { id: 'w28', type: 'word', sheet19: true, text: '製成', en: 'made of / manufactured into', meaning: 'made of（用材料加工造出來。）', note: '「製」上面是「制」、下面是「衣」。' },
-      { id: 'w29', type: 'word', sheet19: true, text: '這艘', en: 'this (vessel / boat)', meaning: 'this boat（量詞，用來計算船隻，如「這艘玻璃底船」。）', note: '「艘」左邊是「舟」字旁，右邊是「叟」。' },
-
-      // --- 3 Key Dictation Sentences (默句) ---
+      // =======================================================================
+      // LIST A: CHAPTER SPRINT (`list: 'chapter_sprint'`, 26 items)
+      // =======================================================================
       {
-        id: 's01',
-        type: 'sentence',
-        sheet19: false,
-        text: '船底是用透明的玻璃製成的。',
-        en: 'The bottom of the boat is made of transparent glass.',
-        chunks: ['船底', '是用', '透明的', '玻璃', '製成的'],
-        distractorChunks: ['海下灣', '船艙', '修剪'],
-        meaning: 'The bottom of the boat is made of transparent glass.（課文重點句一）',
-        note: '留意「船底」、「透明」、「玻璃」、「製成」的寫法。'
+        id: 'w1', list: 'chapter_sprint', text: '隨着',
+        meaning: 'along with / as（跟隨着、伴隨着，例如：隨着船隻向前開動。）',
+        cue: '小魚排隊跟隨大船游動',
+        note: '「隨」左邊「阜」、中間「有」、右邊「辶」；「着」下面是「目」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><path d="M6 46 Q18 41 30 46 T58 46" stroke="#38BDF8" stroke-width="2.5" fill="none"/><path d="M12 32 L34 32 L30 39 L15 39 Z" fill="#0284C7"/><path d="M22 23 L22 32 L31 32 Z" fill="#FACC15"/><path d="M40 35 C44 32 48 32 51 35 C48 38 44 38 40 35 Z" fill="#F472B6"/><polygon points="51,35 55,32 55,38" fill="#F472B6"/><path d="M43 43 C46 41 49 41 51 43 C49 45 46 45 43 43 Z" fill="#FB923C"/><polygon points="51,43 54,41 54,45" fill="#FB923C"/></svg>`
       },
       {
-        id: 's02',
-        type: 'sentence',
-        sheet19: false,
-        text: '海底的珊瑚色彩豔麗，形態各異。',
-        en: 'The corals on the seabed are vibrant in color and varied in shape.',
-        chunks: ['海底的', '珊瑚', '色彩', '豔麗', '形態', '各異'],
-        distractorChunks: ['觸手', '悄悄話', '低沉'],
-        meaning: 'The corals on the seabed are vibrant in color and varied in shape.（課文重點句二）',
-        note: '留意「海底」、「珊瑚」、「色彩」、「豔麗」、「形態」。'
+        id: 'w2', list: 'chapter_sprint', text: '回答',
+        meaning: 'to answer / reply（對別人的提問作出回應。）',
+        cue: '舉手微笑回答老師問題',
+        note: '「答」上面是竹字頭「竹」，下面是「合」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF3C7"/><rect x="8" y="12" width="22" height="15" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/><text x="19" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#0284C7">?</text><rect x="32" y="26" width="24" height="16" rx="6" fill="#10B981"/><text x="44" y="37" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">✓!</text><circle cx="22" cy="46" r="7" fill="#FDBA74"/><path d="M13 58 C13 52 31 52 31 58" fill="#38BDF8"/></svg>`
       },
       {
-        id: 's03',
-        type: 'sentence',
-        sheet19: false,
-        text: '我們要好好保護珍稀的海洋生物。',
-        en: 'We must protect rare marine life well.',
-        chunks: ['我們要', '好好', '保護', '珍稀的', '海洋', '生物'],
-        distractorChunks: ['欣賞', '觀光', '樹叢'],
-        meaning: 'We must protect rare marine life well.（課文重點句三）',
-        note: '留意「保護」、「珍稀」、「海洋」。'
+        id: 'w3', list: 'chapter_sprint', text: '駛出',
+        meaning: 'to sail out（船隻開離碼頭向外海航行。）',
+        cue: '玻璃底船離開碼頭向外開出',
+        note: '「駛」左邊是「馬」字旁，右邊是「史」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><rect x="4" y="34" width="16" height="8" rx="2" fill="#B45309"/><rect x="7" y="42" width="4" height="12" fill="#92400E"/><path d="M22 36 L46 36 L41 44 L25 44 Z" fill="#0284C7"/><rect x="27" y="29" width="12" height="7" rx="2" fill="#FFFFFF"/><path d="M48 33 L57 33 M53 29 L58 33 L53 37" stroke="#F43F5E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 52 Q20 48 34 52 T60 52" stroke="#38BDF8" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: 'w4', list: 'chapter_sprint', text: '珍稀',
+        meaning: 'rare and precious（像寶石一樣珍貴而稀少。）',
+        cue: '閃閃發光的罕見海底寶石',
+        note: '「珍」= 王+㐱；「稀」= 禾+希。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FDF2F8"/><polygon points="32,14 48,27 32,50 16,27" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/><polygon points="32,14 40,27 32,50 24,27" fill="#BAE6FD"/><line x1="16" y1="27" x2="48" y2="27" stroke="#0284C7" stroke-width="1.8"/><path d="M12 15 L14 19 L18 21 L14 23 L12 27 L10 23 L6 21 L10 19 Z" fill="#FACC15"/><path d="M51 12 L52 15 L55 16 L52 17 L51 20 L50 17 L47 16 L50 15 Z" fill="#F472B6"/></svg>`
+      },
+      {
+        id: 'w5', list: 'chapter_sprint', text: '驚歎',
+        meaning: 'to marvel / express amazement（看到美麗奇景時驚訝讚歎。）',
+        cue: '哇！張大嘴巴讚歎海底奇景',
+        note: '「驚」上「敬」下「馬」；「歎」右邊是「欠」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF9C3"/><circle cx="32" cy="34" r="18" fill="#FDE047" stroke="#EAB308" stroke-width="2"/><circle cx="26" cy="29" r="2.5" fill="#0F294A"/><circle cx="38" cy="29" r="2.5" fill="#0F294A"/><ellipse cx="32" cy="40" rx="4.5" ry="6" fill="#F43F5E"/><path d="M12 16 L16 21 M52 16 L48 21 M32 8 L32 13" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w6', list: 'chapter_sprint', text: '一定要',
+        meaning: 'must / definitely have to（下定決心，必須做到。）',
+        cue: '堅定握拳、打勾承諾必須做到',
+        note: '「定」寶蓋頭+疋；「要」上面是「覀」、下面是「女」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#DCFCE7"/><circle cx="32" cy="32" r="20" fill="#10B981"/><path d="M22 33 L29 40 L43 24" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="50" cy="14" r="5" fill="#FACC15"/></svg>`
+      },
+      {
+        id: 'w7', list: 'chapter_sprint', text: '望向',
+        meaning: 'to look toward（眼睛朝着某個方向看過去。）',
+        cue: '拿望遠鏡朝着海面遠方看',
+        note: '「望」左上「亡」、右上「月」、下面「王」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><circle cx="24" cy="32" r="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/><circle cx="27" cy="32" r="4.5" fill="#0284C7"/><circle cx="28.5" cy="30.5" r="1.5" fill="#FFFFFF"/><path d="M38 32 L54 24 M38 32 L54 32 M38 32 L54 40" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w8', list: 'chapter_sprint', text: '就會從',
+        meaning: 'will then from...（連接詞，表示緊接着從某個地方出來。）',
+        cue: '箭頭接力：下一步就會從這裡出現',
+        note: '「就」= 京+尤；「會」= 人+曽+日；「從」= 彳+从+龰。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#F3E8FF"/><rect x="10" y="20" width="16" height="24" rx="4" fill="#A855F7"/><circle cx="22" cy="32" r="2" fill="#FACC15"/><path d="M30 32 L52 32 M45 25 L53 32 L45 39" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+      },
+      {
+        id: 'w9', list: 'chapter_sprint', text: '球狀',
+        meaning: 'spherical / ball-shaped（像圓球一樣立體圓滾滾的形狀。）',
+        cue: '圓滾滾立體的球形珊瑚與皮球',
+        note: '「球」王字旁+求；「狀」左邊「爿」、右邊「犬」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><circle cx="32" cy="32" r="19" fill="#38BDF8" stroke="#0284C7" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="19" ry="7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="3,3"/><ellipse cx="32" cy="32" rx="7" ry="19" fill="none" stroke="#BAE6FD" stroke-width="1.8"/><circle cx="25" cy="24" r="3" fill="#FFFFFF" fill-opacity="0.75"/></svg>`
+      },
+      {
+        id: 'w10', list: 'chapter_sprint', text: '香港',
+        meaning: 'Hong Kong（我們居住的美麗海港城市——香港。）',
+        cue: '維多利亞港高樓與帆船夜景',
+        note: '「香」上「禾」下「日」；「港」三點水+巷。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#1E3A8A"/><rect x="10" y="22" width="9" height="22" fill="#38BDF8"/><rect x="22" y="14" width="10" height="30" fill="#FACC15"/><rect x="35" y="19" width="9" height="25" fill="#F472B6"/><path d="M42 40 L56 40 L53 45 L45 45 Z" fill="#EF4444"/><path d="M49 31 L49 40 L55 40 Z" fill="#FDBA74"/><path d="M6 48 Q20 44 34 48 T58 48" stroke="#7DD3FC" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: 'w11', list: 'chapter_sprint', text: '圓丁',
+        meaning: 'gardener（修剪花草樹木的園藝工人；課文比喻修剪珊瑚的小魚。）',
+        cue: '戴草帽拿大剪刀修剪樹叢的園丁',
+        note: '留意「圓」外框是全包圍「囗」，裡面是「員」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#DCFCE7"/><circle cx="44" cy="38" r="11" fill="#22C55E"/><circle cx="38" cy="42" r="8" fill="#16A34A"/><path d="M10 22 L28 22 L24 15 L14 15 Z" fill="#FACC15"/><circle cx="19" cy="27" r="5" fill="#FDBA74"/><path d="M12 44 L19 33 L26 44" fill="#0284C7"/><path d="M24 34 L34 30 M24 30 L34 36" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w12', list: 'chapter_sprint', text: '消失',
+        meaning: 'to disappear / vanish（慢慢變淡、不見了。）',
+        cue: '小雲朵化成虛線泡泡漸漸不見了',
+        note: '「消」三點水+肖；「失」第一筆是撇「丿」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#F1F5F9"/><circle cx="24" cy="34" r="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" stroke-dasharray="3,3"/><circle cx="38" cy="28" r="7" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="2,3"/><circle cx="48" cy="20" r="3" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><path d="M16 48 L48 48" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w13', list: 'chapter_sprint', text: '腦袋',
+        meaning: 'head / brain（頭腦；課文形容溝紋像大腦的珊瑚。）',
+        cue: '聰明思考的小腦袋與想法燈泡',
+        note: '「腦」月字旁+巛+凶；「袋」上「代」下「衣」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FCE7F3"/><path d="M20 38 C14 38 14 26 21 24 C23 17 33 17 35 22 C42 22 44 33 38 38 Z" fill="#F472B6"/><path d="M24 27 Q28 24 31 28 M23 33 Q28 30 33 34" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="48" cy="18" r="6" fill="#FACC15"/><path d="M46 25 L50 25" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w14', list: 'chapter_sprint', text: '世界',
+        meaning: 'world（地球上所有的國家與海洋。）',
+        cue: '藍色的地球與五大洲海洋',
+        note: '「世」筆順：橫、豎、豎、橫、豎折；「界」上「田」下「介」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><circle cx="32" cy="32" r="20" fill="#0284C7"/><path d="M20 23 Q27 20 29 27 Q25 33 21 31 Z" fill="#4ADE80"/><path d="M35 20 Q44 22 43 31 Q37 36 34 29 Z" fill="#4ADE80"/><path d="M28 38 Q35 37 37 44 Q30 47 27 42 Z" fill="#4ADE80"/></svg>`
+      },
+      {
+        id: 'w15', list: 'chapter_sprint', text: '豔麗',
+        meaning: 'bright and gorgeous（顏色非常鮮明奪目、美麗動人。）',
+        cue: '五彩繽紛盛開的鮮花與彩虹',
+        note: '「豔」左邊「豐」、右邊「色」；「麗」上面是「丽」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FFF1F2"/><circle cx="32" cy="22" r="7" fill="#F43F5E"/><circle cx="42" cy="30" r="7" fill="#FB923C"/><circle cx="38" cy="42" r="7" fill="#FACC15"/><circle cx="26" cy="42" r="7" fill="#A855F7"/><circle cx="22" cy="30" r="7" fill="#38BDF8"/><circle cx="32" cy="32" r="6" fill="#FFFFFF"/></svg>`
+      },
+      {
+        id: 'w16', list: 'chapter_sprint', text: '游過',
+        meaning: 'to swim past（魚兒擺動尾巴從眼前游過去。）',
+        cue: '七彩小魚擺尾從珊瑚旁游過',
+        note: '「游」在水中游泳是三點水「氵」，和旅遊的「遊」不同！',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><ellipse cx="34" cy="30" rx="13" ry="8" fill="#FB923C"/><polygon points="21,30 13,23 13,37" fill="#F97316"/><circle cx="40" cy="28" r="2" fill="#0F294A"/><path d="M12 45 L48 45 M43 41 L49 45 L43 49" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+      },
+      {
+        id: 'w17', list: 'chapter_sprint', text: '帶回',
+        meaning: 'to bring back（把美好的回憶或紀念品帶回家。）',
+        cue: '背着小背包把快樂回憶帶回家',
+        note: '「帶」上面是「丗」，中間「冖」，下面是「巾」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF3C7"/><polygon points="22,16 10,27 34,27" fill="#F43F5E"/><rect x="13" y="27" width="18" height="17" rx="2" fill="#FDE047"/><rect x="19" y="34" width="6" height="10" fill="#B45309"/><path d="M52 34 L38 34 M43 29 L37 34 L43 39" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="44" y="42" width="11" height="10" rx="3" fill="#38BDF8"/></svg>`
+      },
+      {
+        id: 'w18', list: 'chapter_sprint', text: '艘',
+        meaning: 'vessel / boat counter（計算船隻的量詞，例如：一艘玻璃底船。）',
+        cue: '量詞「一艘」：一隻小船在水面',
+        note: '「艘」左邊「舟」字旁，右邊「叟」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><path d="M12 36 L52 36 L45 46 L19 46 Z" fill="#0284C7"/><rect x="22" y="28" width="20" height="8" rx="2" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/><rect x="26" y="30" width="4" height="4" fill="#38BDF8"/><rect x="34" y="30" width="4" height="4" fill="#38BDF8"/><path d="M8 51 Q20 47 32 51 T56 51" stroke="#38BDF8" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: 'w19', list: 'chapter_sprint', text: '不約而同',
+        meaning: 'without prior agreement, acting in unison（沒有事先商量，大家卻同時做一樣的事。）',
+        cue: '兩位小朋友同時指向珊瑚大喊「哇！」',
+        note: '「約」糹+勺；「而」下面有兩豎。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF9C3"/><circle cx="21" cy="36" r="7" fill="#FDBA74"/><circle cx="43" cy="36" r="7" fill="#FDBA74"/><path d="M21 25 L26 14 M43 25 L38 14" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12" r="5" fill="#F43F5E"/><path d="M12 52 C12 45 30 45 30 52 M34 52 C34 45 52 45 52 52" fill="#38BDF8"/></svg>`
+      },
+      {
+        id: 'w20', list: 'chapter_sprint', text: '卻',
+        meaning: 'yet / but / on the contrary（表示轉折，可是、反而。）',
+        cue: '轉彎箭頭：本來往左，卻轉向另一邊',
+        note: '「卻」左邊是「去」，右邊是單耳旁「卩」（不是「阝」）。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FCE7F3"/><path d="M16 44 L16 26 Q16 18 26 18 L46 18" stroke="#DB2777" stroke-width="4" stroke-linecap="round" fill="none"/><polygon points="44,11 54,18 44,25" fill="#DB2777"/><circle cx="16" cy="46" r="4" fill="#0284C7"/></svg>`
+      },
+      {
+        id: 'w21', list: 'chapter_sprint', text: '珊瑚',
+        meaning: 'coral（生長在溫暖淺海中、五顏六色像樹枝的海洋生物。）',
+        cue: '海底五彩分枝的紅橙色珊瑚礁',
+        note: '「珊」= 王+冊；「瑚」= 王+古+月。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><path d="M24 52 L24 26 M24 38 L15 28 M24 32 L32 22" stroke="#F43F5E" stroke-width="4.5" stroke-linecap="round"/><path d="M42 52 L42 30 M42 40 L35 32 M42 36 L50 26" stroke="#FB923C" stroke-width="4.5" stroke-linecap="round"/><circle cx="18" cy="16" r="2.5" fill="#FFFFFF"/><circle cx="46" cy="15" r="3" fill="#FFFFFF"/><rect x="8" y="50" width="48" height="6" rx="3" fill="#FDE047"/></svg>`
+      },
+      {
+        id: 'w22', list: 'chapter_sprint', text: '一羣',
+        meaning: 'a group / school of fish（許多小魚或動物聚集在一起。）',
+        cue: '很多條小魚聚在一起快樂游水',
+        note: '「羣」上面是「君」、下面是「羊」（香港正字寫法）。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><g fill="#0284C7"><ellipse cx="22" cy="22" rx="6" ry="3.5"/><polygon points="16,22 12,19 12,25"/><ellipse cx="40" cy="20" rx="6" ry="3.5"/><polygon points="34,20 30,17 30,23"/></g><g fill="#F472B6"><ellipse cx="30" cy="33" rx="6.5" ry="4"/><polygon points="23.5,33 19,29.5 19,36.5"/><ellipse cx="46" cy="35" rx="6" ry="3.5"/><polygon points="40,35 36,32 36,38"/></g><g fill="#FB923C"><ellipse cx="24" cy="45" rx="6" ry="3.5"/><polygon points="18,45 14,42 14,48"/></g></svg>`
+      },
+      {
+        id: 'w23', list: 'chapter_sprint', text: '惹來',
+        meaning: 'to attract / draw（吸引遊客發出陣陣讚歎或目光。）',
+        cue: '美麗珊瑚吸引大家圍過來拍手',
+        note: '「惹」上面是「若」、下面是「心」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF3C7"/><polygon points="32,18 35,26 44,26 37,31 39,40 32,35 25,40 27,31 20,26 29,26" fill="#FACC15" stroke="#D97706" stroke-width="1.5"/><path d="M12 16 L20 22 M52 16 L44 22 M12 46 L20 40 M52 46 L44 40" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'w24', list: 'chapter_sprint', text: '碼頭',
+        meaning: 'pier / wharf（海邊供船隻停泊和乘客上落的木橋建築。）',
+        cue: '海邊伸出水面的木棧道與系船柱',
+        note: '「碼」石字旁+馬；「頭」豆+頁。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><rect x="6" y="30" width="38" height="7" rx="2" fill="#D97706"/><rect x="12" y="37" width="5" height="15" fill="#92400E"/><rect x="33" y="37" width="5" height="15" fill="#92400E"/><rect x="36" y="23" width="5" height="7" rx="1" fill="#475569"/><path d="M6 48 Q20 44 34 48 T58 48" stroke="#0284C7" stroke-width="2.8" fill="none"/></svg>`
+      },
+      {
+        id: 'w25', list: 'chapter_sprint', text: '忽然',
+        meaning: 'suddenly / all of a sudden（來得非常快、出乎意料之外。）',
+        cue: '閃電一亮！出乎意料突然出現',
+        note: '「忽」上「勿」下「心」；「然」下面有四點水「灬」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF9C3"/><polygon points="35,10 18,34 31,34 27,54 46,28 33,28" fill="#FACC15" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 'w26', list: 'chapter_sprint', text: '製成',
+        meaning: 'made of / crafted from（把材料加工製造成物品。）',
+        cue: '用透明玻璃加工製造成玻璃底船',
+        note: '「製」上面是「制」、下面是「衣」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><rect x="10" y="22" width="16" height="20" rx="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/><path d="M29 32 L38 32 M35 28 L39 32 L35 36" stroke="#10B981" stroke-width="2.6" stroke-linecap="round"/><path d="M41 34 L56 34 L53 42 L43 42 Z" fill="#0284C7"/><rect x="44" y="28" width="9" height="6" rx="1" fill="#FFFFFF"/></svg>`
+      },
+
+      // =======================================================================
+      // LIST B: MONDAY 背默 SPECIAL LIST (`list: 'monday_beimo'`, 10 items)
+      // =======================================================================
+      {
+        id: 'm1', list: 'monday_beimo', text: '體諒',
+        meaning: 'to understand and be considerate（設身處地替別人着想、原諒別人。）',
+        cue: '兩人微笑握手、心連心互相體諒',
+        note: '「體」= 骨+豐；「諒」= 言+京。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FCE7F3"/><circle cx="22" cy="28" r="7" fill="#FDBA74"/><circle cx="42" cy="28" r="7" fill="#FDBA74"/><path d="M32 14 C29 10 24 12 24 16 C24 20 32 24 32 24 C32 24 40 20 40 16 C40 12 35 10 32 14 Z" fill="#F43F5E"/><path d="M13 48 C13 40 31 40 31 48 M33 48 C33 40 51 40 51 48" fill="#38BDF8"/></svg>`
+      },
+      {
+        id: 'm2', list: 'monday_beimo', text: '關懷',
+        meaning: 'to care for / show concern（把別人放在心上，溫暖地關心愛護。）',
+        cue: '雙手溫柔捧着一顆溫暖的愛心',
+        note: '「懷」左邊是豎心旁「忄」，右邊是「褱」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FFF1F2"/><path d="M32 20 C27 14 19 17 19 24 C19 31 32 39 32 39 C32 39 45 31 45 24 C45 17 37 14 32 20 Z" fill="#F43F5E"/><path d="M14 42 Q23 50 32 46 Q41 50 50 42" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        id: 'm3', list: 'monday_beimo', text: '語重心長',
+        meaning: 'earnest and heartfelt words（說話真誠懇切，充滿關心與教導。）',
+        cue: '長輩真誠懇切地說出充滿愛心的話',
+        note: '成語四字：「語」言字旁、「重」、「心」、「長」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF3C7"/><circle cx="20" cy="34" r="8" fill="#FDBA74"/><path d="M10 52 C10 44 30 44 30 52" fill="#0284C7"/><rect x="30" y="14" width="24" height="18" rx="6" fill="#FFFFFF" stroke="#F472B6" stroke-width="2"/><path d="M42 19 C40 17 37 18 37 21 C37 24 42 27 42 27 C42 27 47 24 47 21 C47 18 44 17 42 19 Z" fill="#F43F5E"/></svg>`
+      },
+      {
+        id: 'm4', list: 'monday_beimo', text: '感激',
+        meaning: 'grateful / thankful（收到幫助時心裡非常感謝。）',
+        cue: '雙手合十鞠躬說聲「多謝你！」',
+        note: '「感」下面有「心」；「激」三點水+敫。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF9C3"/><circle cx="32" cy="24" r="8" fill="#FDBA74"/><path d="M20 50 C20 38 44 38 44 50" fill="#38BDF8"/><polygon points="32,33 28,44 36,44" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/><path d="M14 16 L16 20 L20 22 L16 24 L14 28 L12 24 L8 22 L12 20 Z" fill="#F472B6"/></svg>`
+      },
+      {
+        id: 'm5', list: 'monday_beimo', text: '愛護',
+        meaning: 'to cherish and protect（愛惜並小心保護花草、動物或朋友。）',
+        cue: '撐起保護傘細心愛護嫩綠小樹苗',
+        note: '「愛」中間有「心」；「護」言字旁+蒦。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#DCFCE7"/><path d="M14 26 Q32 10 50 26 Z" fill="#38BDF8"/><line x1="32" y1="26" x2="32" y2="34" stroke="#0284C7" stroke-width="2.5"/><line x1="32" y1="52" x2="32" y2="38" stroke="#16A34A" stroke-width="3"/><ellipse cx="26" cy="41" rx="5" ry="3" fill="#22C55E"/><ellipse cx="38" cy="39" rx="5" ry="3" fill="#22C55E"/></svg>`
+      },
+      {
+        id: 'm6', list: 'monday_beimo', text: '分享',
+        meaning: 'to share（把食物、玩具或快樂分給好朋友一起享受。）',
+        cue: '把香甜蘋果切成兩半和朋友一起分享',
+        note: '「享」上面是「亠」、中間「口」、下面是「子」（沒有一橫）。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FFF7ED"/><path d="M27 24 C19 24 16 32 18 40 C20 46 25 48 27 46 Z" fill="#EF4444"/><path d="M37 24 C45 24 48 32 46 40 C44 46 39 48 37 46 Z" fill="#EF4444"/><path d="M32 22 Q35 16 39 18" stroke="#16A34A" stroke-width="2.5" fill="none"/><circle cx="23" cy="35" r="1.5" fill="#FEF08A"/><circle cx="41" cy="35" r="1.5" fill="#FEF08A"/></svg>`
+      },
+      {
+        id: 'm7', list: 'monday_beimo', text: '志同道合',
+        meaning: 'like-minded / sharing same ideals（志向相同，一起朝同一個目標前進。）',
+        cue: '兩位好朋友並肩走向同一顆閃亮星星',
+        note: '「志」上「士」下「心」；「道」有走之底「辶」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#E0F2FE"/><polygon points="32,10 35,17 42,17 36,21 38,28 32,24 26,28 28,21 22,17 29,17" fill="#FACC15"/><circle cx="22" cy="38" r="6" fill="#FDBA74"/><circle cx="42" cy="38" r="6" fill="#FDBA74"/><path d="M14 54 C14 47 30 47 30 54 M34 54 C34 47 50 47 50 54" fill="#0284C7"/></svg>`
+      },
+      {
+        id: 'm8', list: 'monday_beimo', text: '扶持',
+        meaning: 'to support and help each other（伸手扶助別人，互相支持。）',
+        cue: '朋友跌倒時伸出雙手扶起他',
+        note: '兩字都是提手旁「扌」：「扶」= 扌+夫；「持」= 扌+寺。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#ECFDF5"/><circle cx="22" cy="24" r="6.5" fill="#FDBA74"/><circle cx="42" cy="28" r="6.5" fill="#FDBA74"/><path d="M26 36 L38 36" stroke="#10B981" stroke-width="4" stroke-linecap="round"/><path d="M14 52 L22 33 L28 52" fill="#0284C7"/><path d="M36 52 L42 36 L50 52" fill="#38BDF8"/></svg>`
+      },
+      {
+        id: 'm9', list: 'monday_beimo', text: '關心',
+        meaning: 'to care about（心裡時常掛念、問候別人。）',
+        cue: '送上一張寫滿愛心問候的祝福卡',
+        note: '「關」門字框裡面有「𢇇」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FCE7F3"/><rect x="12" y="18" width="40" height="28" rx="5" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.2"/><path d="M12 20 L32 34 L52 20" stroke="#F472B6" stroke-width="2" fill="none"/><path d="M32 25 C30 22 26 23 26 26 C26 29 32 33 32 33 C32 33 38 29 38 26 C38 23 34 22 32 25 Z" fill="#F43F5E"/></svg>`
+      },
+      {
+        id: 'm10', list: 'monday_beimo', text: '友愛',
+        meaning: 'friendly affection / camaraderie（朋友之間親愛和睦、互相幫忙。）',
+        cue: '好朋友肩並肩一起快樂歡笑',
+        note: '「友」上面是「𠂇」、下面是「又」。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="12" fill="#FEF3C7"/><circle cx="24" cy="28" r="7.5" fill="#FDBA74"/><circle cx="40" cy="28" r="7.5" fill="#FDBA74"/><path d="M14 50 C14 40 34 40 34 50" fill="#F472B6"/><path d="M30 50 C30 40 50 40 50 50" fill="#38BDF8"/><path d="M32 14 C30 11 26 12 26 15 C26 18 32 21 32 21 C32 21 38 18 38 15 C38 12 34 11 32 14 Z" fill="#F43F5E"/></svg>`
       }
     ];
 
     // -------------------------------------------------------------------------
-    // 4. APPLICATION STATE (Saved to localStorage 'mcsps_p3c_v13_state')
+    // 5. APPLICATION STATE
     // -------------------------------------------------------------------------
-    const persisted = safeGetJSON(STORAGE_KEYS.STATE, {
+    const persisted = safeGetJSON(STORAGE_KEYS.PROGRESS, {
       trickyIds: [],
       masteredIds: [],
       speechRate: 1.0,
       voiceURI: '',
       penWidth: 4.5,
-      showOutline: true
+      hideTargetText: true
     });
 
     const state = {
       screen: 'home', // 'home' | 'practice'
-      mode: 'words29', // 'words29' | 'sheet19' | 'sentences3' | 'random10' | 'tricky' | 'single'
+      mode: 'chapter_sprint',
       queue: [],
       currentIndex: 0,
-      step: 1, // 1 = Tap-to-Build with Distractors, 2 = HanziWriter Vector Stroke Practice
+      step: 1, // 1 = Tap-to-Build, 2 = Blind Handwriting Recall
 
       trickyIds: new Set(persisted.trickyIds || []),
       masteredIds: new Set(persisted.masteredIds || []),
@@ -385,7 +572,7 @@
         speechRate: persisted.speechRate || 1.0,
         voiceURI: persisted.voiceURI || '',
         penWidth: persisted.penWidth || 4.5,
-        showOutline: persisted.showOutline !== undefined ? persisted.showOutline : true
+        hideTargetText: persisted.hideTargetText !== undefined ? persisted.hideTargetText : true
       },
 
       // Audio state
@@ -393,7 +580,7 @@
       isSpeaking: false,
       ttsAvailable: 'speechSynthesis' in window,
 
-      // Step 1 Tap-to-Build state (Supports both character tiles & sentence phrase chunks)
+      // Step 1 Tap-to-Build state
       targetUnits: [],
       selectedSlots: [],
       poolTiles: [],
@@ -402,13 +589,14 @@
       shakePoolIndex: -1,
       step1Complete: false,
 
-      // Step 2 Handwriting state (Option 1: Authentic HanziWriter Vector Engine)
+      // Step 2 Handwriting state (NEW FEATURE 1: showOutline = false by default per character!)
       practiceChars: [],
       charIndex: 0,
+      showCharOutline: false,
       hwInstance: null,
-      hwStatus: 'loading', // 'loading' | 'ready-quiz' | 'ready-demo' | 'offline-fallback'
-      hwStatusText: '⏳ 載入真實筆順向量中…',
-      hwMode: 'quiz', // 'quiz' (筆順跟寫) | 'freehand' (自由描寫)
+      hwStatus: 'loading',
+      hwStatusText: '⏳ 載入筆順向量中…',
+      hwMode: 'quiz', // 'quiz' | 'freehand'
       strokeMistakes: 0,
       charCompletedSet: new Set(),
 
@@ -418,7 +606,7 @@
       fbDrawing: false,
       fbLastPt: null,
 
-      // Modal states ('none' | 'vocab' | 'voice')
+      // Modals ('none' | 'vocab' | 'voice' | 'confirm_reset')
       activeModal: 'none',
       modalTab: 'all',
       modalSearch: '',
@@ -431,13 +619,13 @@
     let toastTimer = null;
 
     function saveAppState() {
-      safeSetJSON(STORAGE_KEYS.STATE, {
+      safeSetJSON(STORAGE_KEYS.PROGRESS, {
         trickyIds: Array.from(state.trickyIds),
         masteredIds: Array.from(state.masteredIds),
         speechRate: state.prefs.speechRate,
         voiceURI: state.prefs.voiceURI,
         penWidth: state.prefs.penWidth,
-        showOutline: state.prefs.showOutline
+        hideTargetText: state.prefs.hideTargetText
       });
     }
 
@@ -457,7 +645,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. CANTONESE (zh-HK) TEXT-TO-SPEECH ENGINE
+    // 6. CANTONESE (zh-HK) TEXT-TO-SPEECH ENGINE
     // -------------------------------------------------------------------------
     function initVoices() {
       if (!('speechSynthesis' in window)) {
@@ -491,8 +679,12 @@
       window.speechSynthesis.onvoiceschanged = load;
     }
 
-    function speakCantonese(text) {
+    function speakCantonese(text, overrideRate = null) {
       if (!text) return;
+      if (overrideRate !== null) {
+        state.prefs.speechRate = overrideRate;
+        saveAppState();
+      }
       if (!('speechSynthesis' in window)) {
         state.ttsAvailable = false;
         showToast(`🔊 請朗讀：「${text}」`);
@@ -502,7 +694,7 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'zh-HK';
-        utter.rate = state.prefs.speechRate || 1.0;
+        utter.rate = overrideRate !== null ? overrideRate : (state.prefs.speechRate || 1.0);
         utter.pitch = 1.02;
 
         if (state.prefs.voiceURI) {
@@ -526,9 +718,9 @@
     }
 
     // -------------------------------------------------------------------------
-    // 6. STEP 1 TILE BANK WITH SMART DISTRACTORS (RESTORED!)
+    // 7. STEP 1 TILE BANK WITH 4 TAILORED CONFUSABLE DISTRACTORS
     // -------------------------------------------------------------------------
-    function getPunctuationFreeChars(text) {
+    function getChars(text) {
       return Array.from(text).filter(ch => !/[，。、！？：「」『』（）\s]/.test(ch));
     }
 
@@ -542,42 +734,24 @@
     }
 
     function buildStep1PoolWithDistractors(item) {
-      if (item.type === 'sentence' && Array.isArray(item.chunks)) {
-        // Sentence mode: meaningful phrase chunks + 3 distractor chunks
-        const targetUnits = [...item.chunks];
-        const distractors = (item.distractorChunks || []).slice(0, 3);
-        const combined = [
-          ...targetUnits.map((text, idx) => ({ id: `t_${idx}`, text, isTarget: true, used: false })),
-          ...distractors.map((text, idx) => ({ id: `d_${idx}`, text, isTarget: false, used: false }))
-        ];
-        return {
-          targetUnits,
-          poolTiles: shuffleArray(combined)
-        };
-      }
-
-      // Vocabulary word mode (2-4 characters):
-      // Build a shuffled bank of 6 to 8 tiles = exact target characters + 4 smart distractors!
-      const targetUnits = getPunctuationFreeChars(item.text);
+      const targetUnits = getChars(item.text);
       const targetSet = new Set(targetUnits);
       const distractors = [];
 
-      // 1. Pull look-alike / radical-confusion distractors from DISTRACTOR_MAP first
       const mapped = shuffleArray(DISTRACTOR_MAP[item.text] || []);
       for (const ch of mapped) {
         if (!targetSet.has(ch) && !distractors.includes(ch)) {
           distractors.push(ch);
         }
-        if (distractors.length >= 3) break;
+        if (distractors.length >= 4) break;
       }
 
-      // 2. Top up remaining distractors (up to 4 total) from other lesson vocabulary characters
-      const allLessonChars = shuffleArray(
+      const sameListChars = shuffleArray(
         CURRICULUM
-          .filter(w => w.type === 'word' && w.id !== item.id)
-          .flatMap(w => getPunctuationFreeChars(w.text))
+          .filter(w => w.list === item.list && w.id !== item.id)
+          .flatMap(w => getChars(w.text))
       );
-      for (const ch of allLessonChars) {
+      for (const ch of sameListChars) {
         if (!targetSet.has(ch) && !distractors.includes(ch)) {
           distractors.push(ch);
         }
@@ -589,7 +763,6 @@
         ...distractors.map((text, idx) => ({ id: `d_${idx}`, text, isTarget: false, used: false }))
       ];
 
-      // Ensure total tiles are between 6 and 8 and shuffled
       return {
         targetUnits,
         poolTiles: shuffleArray(combined).slice(0, 8)
@@ -597,7 +770,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 7. PRACTICE FLOW & STEP 1 INTERACTIONS
+    // 8. PRACTICE FLOW & STEP 1 INTERACTIONS
     // -------------------------------------------------------------------------
     function startPractice(mode, singleItemId = null) {
       clearTimeout(advanceTimer);
@@ -606,24 +779,26 @@
 
       if (mode === 'single' && singleItemId) {
         const found = CURRICULUM.find(item => item.id === singleItemId);
-        state.queue = found ? [found] : CURRICULUM.filter(item => item.type === 'word');
-      } else if (mode === 'sheet19') {
-        state.queue = CURRICULUM.filter(item => item.sheet19);
-      } else if (mode === 'words29') {
-        state.queue = CURRICULUM.filter(item => item.type === 'word');
-      } else if (mode === 'sentences3') {
-        state.queue = CURRICULUM.filter(item => item.type === 'sentence');
+        state.queue = found ? [found] : CURRICULUM.filter(item => item.list === 'chapter_sprint');
+      } else if (mode === 'chapter_sprint') {
+        const all26 = CURRICULUM.filter(item => item.list === 'chapter_sprint');
+        const unmastered = all26.filter(i => !state.masteredIds.has(i.id));
+        const mastered = all26.filter(i => state.masteredIds.has(i.id));
+        state.queue = [...unmastered, ...mastered];
+      } else if (mode === 'monday_beimo') {
+        state.queue = CURRICULUM.filter(item => item.list === 'monday_beimo');
       } else if (mode === 'random10') {
-        state.queue = shuffleArray(CURRICULUM).slice(0, 10);
+        const all26 = CURRICULUM.filter(item => item.list === 'chapter_sprint');
+        state.queue = shuffleArray(all26).slice(0, 10);
       } else if (mode === 'tricky') {
         const list = CURRICULUM.filter(item => state.trickyIds.has(item.id));
         if (list.length === 0) {
-          showToast('⭐ 暫時未有難字，請先在練習中點擊星星加入！');
+          showToast('⭐ 暫時未有難字，請在練習中點擊星星標記！');
           return;
         }
         state.queue = list;
       } else {
-        state.queue = [...CURRICULUM];
+        state.queue = CURRICULUM.filter(item => item.list === 'chapter_sprint');
       }
 
       state.currentIndex = 0;
@@ -652,8 +827,9 @@
       state.step1Complete = false;
       state.step = 1;
 
-      state.practiceChars = getPunctuationFreeChars(item.text);
+      state.practiceChars = getChars(item.text);
       state.charIndex = 0;
+      state.showCharOutline = false; // Always OFF by default!
       state.charCompletedSet = new Set();
 
       render();
@@ -670,7 +846,6 @@
 
       const expectedText = state.targetUnits[nextSlotIdx];
       if (tile.text === expectedText) {
-        // Correct tile selected!
         tile.used = true;
         state.selectedSlots[nextSlotIdx] = { poolIdx, text: tile.text };
         state.wrongCount = 0;
@@ -682,17 +857,15 @@
           const item = state.queue[state.currentIndex];
           speakCantonese(item.text);
           render();
-          // Transition to Step 2 (HanziWriter Stroke Practice) after 1.1s
+          // 1.2s pause before auto-advancing to Step 2
           advanceTimer = setTimeout(() => {
             if (state.screen === 'practice' && state.step === 1 && state.step1Complete) {
               goToStep2(0);
             }
-          }, 1100);
+          }, 1200);
           return;
         }
       } else {
-        // Wrong tile (either distractor or wrong order):
-        // Gentle shake + auto-flag to Tricky Words + highlight correct tile after 2 misses
         const item = state.queue[state.currentIndex];
         state.wrongCount += 1;
         state.shakePoolIndex = poolIdx;
@@ -700,7 +873,7 @@
         if (item && !state.trickyIds.has(item.id)) {
           state.trickyIds.add(item.id);
           saveAppState();
-          showToast('⭐ 已自動加入「難字重溫」，再仔細聽一次！', 1800);
+          showToast('⭐ 已自動加入「難字溫習」，再聽一次！', 1800);
         } else {
           showToast('❌ 這個字不對喔，再聽一次讀音！', 1400);
         }
@@ -733,7 +906,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 8. STEP 2: OPTION 1 — AUTHENTIC HANZIWRITER VECTOR ENGINE + KAITI FALLBACK
+    // 9. STEP 2: BLIND HANDWRITING RECALL (showOutline = false BY DEFAULT)
     // -------------------------------------------------------------------------
     function destroyHanziWriter() {
       if (state.hwInstance) {
@@ -749,6 +922,8 @@
       clearTimeout(advanceTimer);
       state.step = 2;
       state.charIndex = Math.max(0, Math.min(charIdx, state.practiceChars.length - 1));
+      // NEW FEATURE (1): Reset outline to HIDDEN on every single character load!
+      state.showCharOutline = false;
       state.strokeMistakes = 0;
       render();
       initCharacterWriter();
@@ -793,7 +968,9 @@
 
       if (state.hwMode === 'freehand') {
         state.hwStatus = 'offline-fallback';
-        state.hwStatusText = '🖌️ 自由描寫模式（標楷體字帖）';
+        state.hwStatusText = state.showCharOutline
+          ? '🖌️ 自由描寫（已顯示字形提示）'
+          : '🧠 盲寫挑戰：先憑記憶寫，忘記可點「顯示字形提示」';
         updateHwStatusBanner();
         setupFreehandCanvas(char, fallbackCanvas);
         return;
@@ -801,14 +978,16 @@
 
       if (typeof window.HanziWriter === 'undefined') {
         state.hwStatus = 'offline-fallback';
-        state.hwStatusText = '📴 離線模式：切換至標楷體自由描寫';
+        state.hwStatusText = state.showCharOutline
+          ? '📴 離線自由寫（已顯示字形提示）'
+          : '🧠 離線盲寫：先憑記憶寫，忘記可點「顯示字形提示」';
         updateHwStatusBanner();
         setupFreehandCanvas(char, fallbackCanvas);
         return;
       }
 
       state.hwStatus = 'loading';
-      state.hwStatusText = '⏳ 載入真實筆順向量中…';
+      state.hwStatusText = '⏳ 載入筆順向量中…';
       updateHwStatusBanner();
 
       if (fallbackCanvas) fallbackCanvas.classList.add('hidden');
@@ -818,16 +997,16 @@
         width: 240,
         height: 240,
         padding: 12,
-        showOutline: state.prefs.showOutline,
+        showOutline: state.showCharOutline, // FALSE by default!
         showCharacter: false,
-        strokeColor: '#1d74d8',
-        outlineColor: '#cbe4ff',
-        highlightColor: '#ff8fb8',
-        drawingColor: '#1e3a5f',
+        strokeColor: '#0284C7',
+        outlineColor: '#BAE6FD',
+        highlightColor: '#F472B6',
+        drawingColor: '#0F294A',
         drawingWidth: 16,
         strokeAnimationSpeed: 1.05,
         delayBetweenStrokes: 260,
-        leniency: 1.48,
+        leniency: 1.5,
         acceptBackwardsStrokes: false,
         showHintAfterMisses: 2,
         highlightOnComplete: true,
@@ -836,14 +1015,18 @@
             ch,
             (data) => {
               state.hwStatus = 'ready-quiz';
-              state.hwStatusText = '✍️ 請按正確筆順及方向跟寫';
+              state.hwStatusText = state.showCharOutline
+                ? '👁️ 已顯示字形提示，請按正確筆順書寫'
+                : '🧠 盲寫挑戰：先憑記憶寫，忘記可點「顯示字形提示」';
               updateHwStatusBanner();
               onComplete(data);
             },
             () => {
               loadFailed = true;
               state.hwStatus = 'offline-fallback';
-              state.hwStatusText = '📴 離線未快取此字：已切換至標楷體自由描寫';
+              state.hwStatusText = state.showCharOutline
+                ? '📴 離線自由寫（已顯示字形提示）'
+                : '🧠 離線盲寫：先憑記憶寫，忘記可點「顯示字形提示」';
               updateHwStatusBanner();
               if (targetEl) targetEl.innerHTML = '';
               setupFreehandCanvas(ch, fallbackCanvas);
@@ -863,15 +1046,25 @@
       if (!state.hwInstance) return;
       const char = state.practiceChars[state.charIndex];
       state.hwStatus = 'ready-quiz';
-      state.hwStatusText = '✍️ 請按正確筆順及方向跟寫';
+      state.hwStatusText = state.showCharOutline
+        ? '👁️ 已顯示字形提示，請按正確筆順書寫'
+        : '🧠 盲寫挑戰：先憑記憶寫，忘記可點「顯示字形提示」';
       updateHwStatusBanner();
 
       state.hwInstance.quiz({
         onMistake: function() {
           state.strokeMistakes += 1;
-          state.hwStatusText = state.strokeMistakes >= 2
-            ? '💡 留意粉紅色提示筆畫的方向和起筆位置喔！'
-            : '🤏 筆順或方向差一點點，再試一次！';
+          if (state.strokeMistakes >= 2) {
+            // Auto-reveal outline after 2 misses so Celine stays encouraged and never gets stuck
+            if (!state.showCharOutline) {
+              state.showCharOutline = true;
+              state.hwInstance.showOutline();
+              renderStep2ControlsOnly();
+            }
+            state.hwStatusText = '💡 已自動顯示字形與粉紅色筆畫提示，跟著寫吧！';
+          } else {
+            state.hwStatusText = '🤏 筆順或起筆位置差一點點，再試一次！';
+          }
           updateHwStatusBanner();
         },
         onCorrectStroke: function(strokeData) {
@@ -884,11 +1077,11 @@
         },
         onComplete: function() {
           state.charCompletedSet.add(state.charIndex);
-          state.hwStatusText = `🌟 「${char}」筆順完成！`;
+          state.hwStatusText = `🌟 「${char}」完成！`;
           updateHwStatusBanner();
           renderCharTabsOnly();
 
-          // 1.2s pause before advancing to next character/word
+          // 1.2s pause before auto-advancing
           clearTimeout(advanceTimer);
           advanceTimer = setTimeout(() => {
             if (state.screen === 'practice' && state.step === 2) {
@@ -897,6 +1090,30 @@
           }, 1200);
         }
       });
+    }
+
+    function toggleOutline() {
+      state.showCharOutline = !state.showCharOutline;
+      if (state.hwInstance && state.hwMode === 'quiz' && state.hwStatus !== 'offline-fallback') {
+        if (state.showCharOutline) {
+          state.hwInstance.showOutline();
+          state.hwStatusText = '👁️ 已顯示字形提示，請按筆順書寫';
+        } else {
+          state.hwInstance.hideOutline();
+          state.hwStatusText = '🙈 已隱藏字形提示，憑記憶挑戰！';
+        }
+        updateHwStatusBanner();
+        renderStep2ControlsOnly();
+      } else {
+        // Freehand / offline canvas redraws with or without KaiTi guide while preserving strokes
+        const fallbackCanvas = document.getElementById('freehand-fallback-canvas');
+        state.hwStatusText = state.showCharOutline
+          ? '👁️ 已顯示標楷體字形提示'
+          : '🙈 已隱藏字形提示，憑記憶挑戰！';
+        updateHwStatusBanner();
+        renderStep2ControlsOnly();
+        setupFreehandCanvas(state.practiceChars[state.charIndex], fallbackCanvas);
+      }
     }
 
     function animateStrokeDemo() {
@@ -916,6 +1133,10 @@
         onComplete: function() {
           setTimeout(() => {
             if (state.hwInstance && state.step === 2 && state.hwMode === 'quiz') {
+              // Respect current showCharOutline setting after demo finishes
+              if (!state.showCharOutline) {
+                state.hwInstance.hideOutline();
+              }
               startWriterQuiz();
             }
           }, 450);
@@ -938,32 +1159,10 @@
       }
     }
 
-    function toggleOutline() {
-      state.prefs.showOutline = !state.prefs.showOutline;
-      saveAppState();
-      if (state.hwInstance && state.hwMode === 'quiz' && state.hwStatus !== 'offline-fallback') {
-        if (state.prefs.showOutline) {
-          state.hwInstance.showOutline();
-        } else {
-          state.hwInstance.hideOutline();
-        }
-        renderStep2ControlsOnly();
-      } else {
-        render();
-        initCharacterWriter();
-      }
-    }
-
     function toggleHwMode() {
       state.hwMode = state.hwMode === 'quiz' ? 'freehand' : 'quiz';
       render();
       initCharacterWriter();
-    }
-
-    function togglePenWidth() {
-      state.prefs.penWidth = state.prefs.penWidth <= 4.5 ? 6.5 : 4.5;
-      saveAppState();
-      renderStep2ControlsOnly();
     }
 
     function advanceToNextCharOrItem() {
@@ -971,6 +1170,7 @@
       state.charCompletedSet.add(state.charIndex);
 
       if (state.charIndex < state.practiceChars.length - 1) {
+        // goToStep2 resets state.showCharOutline = false for the next character!
         goToStep2(state.charIndex + 1);
       } else {
         const item = state.queue[state.currentIndex];
@@ -985,7 +1185,7 @@
             loadCurrentItem();
           }, 1200);
         } else {
-          showToast('🏆 太厲害了！已完成本輪全部默書練習！', 2800);
+          showToast('🏆 太厲害了！已完成本輪衝刺練習！', 2800);
           destroyHanziWriter();
           state.screen = 'home';
           render();
@@ -994,7 +1194,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 9. FREEHAND KAITI FALLBACK CANVAS (3.5px/4.5px or 6.5px pen)
+    // 10. FREEHAND KAITI FALLBACK CANVAS (RESPECTS showCharOutline)
     // -------------------------------------------------------------------------
     function setupFreehandCanvas(char, canvas) {
       if (!canvas) return;
@@ -1007,12 +1207,13 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, size, size);
 
-      if (state.prefs.showOutline) {
+      // Only draw the faint KaiTi outline when Celine explicitly toggles `showCharOutline`
+      if (state.showCharOutline) {
         ctx.save();
         ctx.font = '192px "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", "標楷體", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(59, 158, 255, 0.22)';
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
         ctx.fillText(char, size / 2, size / 2 + 8);
         ctx.restore();
       }
@@ -1040,7 +1241,7 @@
         if (!state.fbDrawing || !state.fbCtx) return;
         e.preventDefault();
         const pt = getPos(e);
-        ctx.strokeStyle = '#1e3a5f';
+        ctx.strokeStyle = '#0F294A';
         ctx.lineWidth = state.prefs.penWidth || 4.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1063,41 +1264,39 @@
     }
 
     // -------------------------------------------------------------------------
-    // 10. UI RENDERING HELPERS
+    // 11. UI HELPERS & CINNAMOROLL MASCOT SVG
     // -------------------------------------------------------------------------
-    function renderCinnamorollBadge() {
+    function renderCinnamorollMascot() {
       return `
-        <svg class="w-10 h-10 shrink-0 animate-float" viewBox="0 0 80 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M24 27C14 25 4 29 3 36C2 42 10 44 19 39C23 36 25 32 26 29" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M56 27C66 25 76 29 77 36C78 42 70 44 61 39C57 36 55 32 54 29" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4" stroke-linecap="round"/>
-          <ellipse cx="40" cy="30" rx="18" ry="15" fill="#FFFFFF" stroke="#7CC0FF" stroke-width="2.4"/>
-          <path d="M51 14L46 18L51 21L53 17L51 14Z" fill="#7CC0FF"/>
-          <path d="M56 15L53 17L55 21L59 19L56 15Z" fill="#7CC0FF"/>
-          <circle cx="53" cy="17.5" r="2" fill="#3B9EFF"/>
-          <ellipse cx="33.5" cy="30" rx="2.1" ry="2.8" fill="#2B84EA"/>
-          <ellipse cx="46.5" cy="30" rx="2.1" ry="2.8" fill="#2B84EA"/>
-          <ellipse cx="29" cy="34" rx="3" ry="1.8" fill="#FFB8D2"/>
-          <ellipse cx="51" cy="34" rx="3" ry="1.8" fill="#FFB8D2"/>
-          <path d="M37 33.5C37.8 35 39.2 35 40 33.5C40.8 35 42.2 35 43 33.5" stroke="#2B84EA" stroke-width="1.9" stroke-linecap="round"/>
+        <svg class="w-11 h-10 shrink-0 animate-float" viewBox="0 0 88 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M26 28C15 26 4 30 3 38C2 44 11 46 21 41C25 38 27 33 28 30" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M62 28C73 26 84 30 85 38C86 44 77 46 67 41C63 38 61 33 60 30" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="44" cy="31" rx="19" ry="15.5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5"/>
+          <path d="M56 14L50 18.5L56 22L58 17.5L56 14Z" fill="#38BDF8"/>
+          <path d="M62 15L58 17.5L60.5 22L65 19.5L62 15Z" fill="#38BDF8"/>
+          <circle cx="58.5" cy="18" r="2.2" fill="#0284C7"/>
+          <ellipse cx="37" cy="31" rx="2.2" ry="3" fill="#0284C7"/>
+          <ellipse cx="51" cy="31" rx="2.2" ry="3" fill="#0284C7"/>
+          <ellipse cx="32" cy="35.5" rx="3.2" ry="1.9" fill="#F472B6" fill-opacity="0.65"/>
+          <ellipse cx="56" cy="35.5" rx="3.2" ry="1.9" fill="#F472B6" fill-opacity="0.65"/>
+          <path d="M40.5 34.5C41.5 36.2 43 36.2 44 34.5C45 36.2 46.5 36.2 47.5 34.5" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
         </svg>
       `;
     }
 
     function renderRadicalPills(char) {
-      const parts = RADICAL_MAP[char];
+      const parts = CHAR_META[char];
       if (!parts || parts.length === 0) {
-        return `<span class="text-xs font-bold text-[#3b76b8] bg-[#e6f3ff] px-2.5 py-0.5 rounded-full border border-[#bfe0ff]">筆順練習字：「${char}」</span>`;
+        return `<span class="text-[11px] font-bold text-[#0284C7] bg-[#E0F2FE] px-2 py-0.5 rounded-full border border-[#BAE6FD]">結構提示</span>`;
       }
       const spans = parts.map(item =>
-        `<span class="font-kaiti font-bold text-sm px-1.5 py-0.5 rounded-md bg-white shadow-xs" style="color:${item.c}; border:1px solid ${item.c}33;">${item.p}</span>`
-      ).join('<span class="text-xs font-bold text-[#6b9ac4] mx-0.5">+</span>');
+        `<span class="font-kaiti font-bold text-xs px-1.5 py-0.2 rounded bg-white shadow-2xs" style="color:${item.c}; border:1px solid ${item.c}33;">${item.p}</span>`
+      ).join('<span class="text-[10px] font-bold text-[#64748B]">+</span>');
 
       return `
-        <div class="inline-flex items-center gap-1 bg-[#eaf5ff] px-2.5 py-0.5 rounded-full border border-[#bfe0ff]">
-          <span class="text-[11px] font-bold text-[#3b76b8] mr-0.5">部件：</span>
+        <div class="inline-flex items-center gap-1 bg-[#E0F2FE] px-2 py-0.5 rounded-full border border-[#BAE6FD]">
+          <span class="text-[10px] font-extrabold text-[#0369A1]">部件：</span>
           ${spans}
-          <span class="text-xs font-bold text-[#6b9ac4] mx-0.5">=</span>
-          <span class="font-kaiti font-bold text-sm text-[#1e3a5f]">${char}</span>
         </div>
       `;
     }
@@ -1135,20 +1334,21 @@
       return state.practiceChars.map((ch, idx) => {
         const active = idx === state.charIndex;
         const done = state.charCompletedSet.has(idx);
+        const label = state.prefs.hideTargetText && !done ? `字${idx + 1}` : ch;
         return `
           <button
             type="button"
             data-action="select-char"
             data-index="${idx}"
-            class="relative min-w-[34px] h-8 px-2 rounded-xl font-kaiti text-base font-bold transition-all flex items-center justify-center border-2 ${
+            class="relative min-w-[36px] h-7 px-2 rounded-xl ${state.prefs.hideTargetText && !done ? 'text-xs' : 'font-kaiti text-base'} font-bold transition-all flex items-center justify-center border-2 ${
               active
-                ? 'bg-[#3b9eff] text-white border-[#1d74d8] shadow-sm scale-105'
+                ? 'bg-[#0284C7] text-white border-[#0369A1] shadow-sm scale-105'
                 : done
-                  ? 'bg-[#dcfce7] text-[#15803d] border-[#86efac]'
-                  : 'bg-white text-[#1e3a5f] border-[#c4e3ff]'
+                  ? 'bg-[#D1FAE5] text-[#047857] border-[#10B981]'
+                  : 'bg-white text-[#0F294A] border-[#BAE6FD]'
             }"
           >
-            <span>${ch}</span>
+            <span>${label}</span>
             ${done ? '<span class="absolute -top-1.5 -right-1 text-[10px]">✅</span>' : ''}
           </button>
         `;
@@ -1158,227 +1358,184 @@
     function buildStep2ControlsHTML() {
       const isFreehand = state.hwMode === 'freehand' || state.hwStatus === 'offline-fallback';
       return `
-        <div class="grid grid-cols-3 gap-1.5 w-full">
+        <!-- Prominent Per-Character Guideline Toggle (OFF by default!) -->
+        <button
+          type="button"
+          data-action="hw-outline"
+          class="w-full py-2 px-3 rounded-xl ${
+            state.showCharOutline
+              ? 'bg-[#FEF9C3] text-[#854D0E] border-2 border-[#FACC15]'
+              : 'bg-gradient-to-r from-[#38BDF8] to-[#0284C7] text-white border-2 border-[#0284C7] shadow-sm'
+          } active:scale-[0.99] font-black text-xs flex items-center justify-center gap-1.5 mb-1.5"
+        >
+          <span>${state.showCharOutline ? '🙈 隱藏字形提示' : '👁️ 顯示字形提示'}</span>
+        </button>
+
+        <div class="grid grid-cols-4 gap-1.5 w-full">
           <button
             type="button"
             data-action="hw-demo"
-            class="py-2 px-1.5 rounded-xl bg-[#e3f2ff] hover:bg-[#d2eaff] active:scale-95 text-[#1d74d8] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
+            class="py-2 px-1 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] active:scale-95 text-[#0284C7] font-extrabold text-[11px] border border-[#7DD3FC] flex items-center justify-center gap-0.5"
           >
-            <span>▶️</span><span>筆順示範</span>
+            <span>▶️</span><span>示範</span>
           </button>
           <button
             type="button"
             data-action="hw-reset"
-            class="py-2 px-1.5 rounded-xl bg-white hover:bg-[#f0f8ff] active:scale-95 text-[#1e3a5f] font-bold text-xs border border-[#c4e3ff] flex items-center justify-center gap-1 shadow-xs"
+            class="py-2 px-1 rounded-xl bg-white hover:bg-[#F0F8FF] active:scale-95 text-[#0F294A] font-extrabold text-[11px] border border-[#BAE6FD] flex items-center justify-center gap-0.5"
           >
-            <span>🔄</span><span>重寫本字</span>
+            <span>🔄</span><span>重寫</span>
           </button>
-          <button
-            type="button"
-            data-action="hw-outline"
-            class="py-2 px-1.5 rounded-xl ${state.prefs.showOutline ? 'bg-[#fff4d6] text-[#b45309] border-[#fcd34d]' : 'bg-white text-[#64748b] border-[#cbd5e1]'} active:scale-95 font-bold text-xs border flex items-center justify-center gap-1 shadow-xs"
-          >
-            <span>👁️</span><span>${state.prefs.showOutline ? '外框開' : '外框關'}</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5 w-full mt-1.5">
           <button
             type="button"
             data-action="hw-toggle-mode"
-            class="py-2 px-2 rounded-xl bg-white hover:bg-[#f0f8ff] active:scale-95 text-[#2563eb] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
+            class="py-2 px-1 rounded-xl bg-white hover:bg-[#F0F8FF] active:scale-95 text-[#0284C7] font-extrabold text-[11px] border border-[#BAE6FD] flex items-center justify-center gap-0.5"
           >
-            <span>${isFreehand ? '✍️ 切換筆順跟寫' : '🖌️ 切換自由描寫'}</span>
+            <span>${isFreehand ? '✍️跟寫' : '🖌️自由'}</span>
           </button>
-          ${isFreehand ? `
-            <button
-              type="button"
-              data-action="hw-pen-width"
-              class="py-2 px-2 rounded-xl bg-[#eef6ff] active:scale-95 text-[#1e3a5f] font-bold text-xs border border-[#b6dcff] flex items-center justify-center gap-1 shadow-xs"
-            >
-              <span>✒️ 筆尖：${state.prefs.penWidth <= 4.5 ? '幼細 4.5px' : '加粗 6.5px'}</span>
-            </button>
-          ` : `
-            <button
-              type="button"
-              data-action="hw-next-char"
-              class="py-2 px-2 rounded-xl bg-gradient-to-r from-[#3b9eff] to-[#2563eb] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1"
-            >
-              <span>➡️</span><span>完成 / 下一字</span>
-            </button>
-          `}
-        </div>
-        ${isFreehand ? `
           <button
             type="button"
             data-action="hw-next-char"
-            class="w-full mt-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-[#3b9eff] to-[#2563eb] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1"
+            class="py-2 px-1 rounded-xl bg-[#10B981] active:scale-95 text-white font-black text-[11px] shadow-2xs flex items-center justify-center gap-0.5"
           >
-            <span>➡️</span><span>完成 / 下一字</span>
+            <span>➡️</span><span>下一字</span>
           </button>
-        ` : ''}
+        </div>
       `;
     }
 
     // -------------------------------------------------------------------------
-    // 11. SCREEN RENDERERS (HOME, PRACTICE STEP 1 & STEP 2, MODALS)
+    // 12. SCREEN RENDERERS: HOME, PRACTICE (STEP 1 & STEP 2), MODALS
     // -------------------------------------------------------------------------
     function renderHomeScreen() {
-      const sheet19Count = CURRICULUM.filter(i => i.sheet19).length;
-      const words29Count = CURRICULUM.filter(i => i.type === 'word').length;
-      const sentences3Count = CURRICULUM.filter(i => i.type === 'sentence').length;
+      const chapterCount = CURRICULUM.filter(i => i.list === 'chapter_sprint').length;
+      const mondayCount = CURRICULUM.filter(i => i.list === 'monday_beimo').length;
       const trickyCount = state.trickyIds.size;
       const masteredCount = state.masteredIds.size;
-      const cachedCharsCount = Object.keys(state.hwCache || {}).length;
+      const pct = Math.round((masteredCount / CURRICULUM.length) * 100);
 
       return `
         <!-- Top Header -->
-        <header class="px-4 pt-3 pb-2.5 bg-gradient-to-r from-[#dff1ff] via-[#eef8ff] to-[#dff1ff] border-b border-[#c2e3ff] flex items-center justify-between shrink-0">
+        <header class="px-4 pt-3 pb-2.5 bg-white border-b-2 border-[#BAE6FD] flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            ${renderCinnamorollBadge()}
+            ${renderCinnamorollMascot()}
             <div class="min-w-0">
-              <h1 class="text-base font-black text-[#1e3a5f] leading-tight truncate">MCSPS P3C 中文默書</h1>
-              <div class="text-[11px] font-extrabold text-[#1d74d8] truncate">《坐玻璃底船看珊瑚》 · v13 HK EDB</div>
+              <h1 class="text-base font-black text-[#0F294A] leading-tight truncate">MCSPS P3 中文默書衝刺</h1>
+              <div class="inline-block text-[10px] font-black text-[#0284C7] bg-[#E0F2FE] px-2 py-0.5 rounded-full mt-0.5">v16 · 記憶畫像+盲寫</div>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            data-action="toggle-hide-word"
+            class="px-2.5 py-1.5 rounded-2xl ${state.prefs.hideTargetText ? 'bg-[#FCE7F3] text-[#BE185D] border-[#F472B6]' : 'bg-[#F0F8FF] text-[#0284C7] border-[#BAE6FD]'} border-2 font-black text-[11px] shrink-0 active:scale-95"
+          >
+            <span>${state.prefs.hideTargetText ? '🙈 默寫遮字' : '👁️ 顯示詞語'}</span>
+          </button>
+        </header>
+
+        <!-- Main Sprint Body (Fits 100dvh without outer scrolling) -->
+        <main class="flex-1 px-4 py-2.5 flex flex-col justify-between overflow-hidden">
+          <!-- Progress Summary Card -->
+          <div class="bg-white rounded-2xl p-3 border-2 border-[#BAE6FD] shadow-2xs">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+              <span class="text-[#0F294A]">
+                ✅ 已掌握：<strong class="text-[#10B981]">${masteredCount}</strong> / ${CURRICULUM.length}
+                <span class="mx-1.5 text-[#CBD5E1]">|</span>
+                ⭐ 難字：<strong class="text-[#D97706]">${trickyCount}</strong>
+              </span>
+              <span class="text-[11px] font-black text-[#0284C7]">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#E0F2FE] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#38BDF8] via-[#0284C7] to-[#10B981] rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- 4 Practice Mode Buttons -->
+          <div class="space-y-2 my-0.5">
+            <!-- Mode 1: Chapter Unfamiliar Sprint (26 items) -->
             <button
               type="button"
-              data-action="open-voice-modal"
-              class="w-9 h-9 rounded-2xl bg-white hover:bg-[#f0f8ff] active:scale-95 border-2 border-[#a8d5ff] text-base flex items-center justify-center shadow-xs"
-              title="選擇粵語語音"
+              data-action="start-mode"
+              data-mode="chapter_sprint"
+              class="w-full p-3 rounded-2xl bg-gradient-to-r from-[#0284C7] to-[#38BDF8] hover:brightness-105 active:scale-[0.99] text-white shadow-md flex items-center justify-between text-left"
             >
-              <span>🎙️</span>
+              <div class="min-w-0 pr-2">
+                <div class="text-sm font-black">📖 課文不熟詞語衝刺 (${chapterCount} 詞)</div>
+                <div class="text-[11px] text-[#E0F2FE] truncate mt-0.5">《坐玻璃底船看珊瑚》記憶畫像 + 盲寫記憶挑戰</div>
+              </div>
+              <span class="text-2xl shrink-0">🚀</span>
             </button>
+
+            <!-- Mode 2: Random 10 Test -->
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="random10"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-[#F0F8FF] active:scale-[0.99] border-2 border-[#7DD3FC] shadow-2xs flex items-center justify-between text-left"
+            >
+              <div class="min-w-0 pr-2">
+                <div class="text-sm font-black text-[#0F294A]">🎲 課文隨機 10 題測驗</div>
+                <div class="text-[11px] text-[#64748B] truncate">從 26 個課文不熟詞語隨機抽考 10 題</div>
+              </div>
+              <span class="text-2xl shrink-0">🎯</span>
+            </button>
+
+            <!-- Mode 3: Monday 背默 Special List (10 items) -->
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="monday_beimo"
+              class="w-full p-2.5 rounded-2xl bg-white hover:bg-[#FFF5F9] active:scale-[0.99] border-2 border-[#F472B6] shadow-2xs flex items-center justify-between text-left"
+            >
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-black text-[#BE185D]">📅 星期一背默特訓 (${mondayCount} 詞)</span>
+                  <span class="text-[10px] font-extrabold bg-[#FCE7F3] text-[#DB2777] px-2 py-0.5 rounded-full">獨立範圍</span>
+                </div>
+                <div class="text-[11px] text-[#64748B] truncate mt-0.5">體諒、關懷、語重心長、感激、愛護、分享…</div>
+              </div>
+              <span class="text-2xl shrink-0">📝</span>
+            </button>
+
+            <!-- Mode 4: Tricky Words -->
+            <button
+              type="button"
+              data-action="start-mode"
+              data-mode="tricky"
+              class="w-full p-2.5 rounded-2xl bg-[#FEFCE8] hover:bg-[#FEF9C3] active:scale-[0.99] border-2 border-[#FACC15] shadow-2xs flex items-center justify-between text-left"
+            >
+              <div class="min-w-0 pr-2">
+                <div class="text-sm font-black text-[#854D0E]">⭐ 難字溫習 (${trickyCount} 詞)</div>
+                <div class="text-[11px] text-[#A16207] truncate">集中重溫選錯或星號標記的難字</div>
+              </div>
+              <span class="text-2xl shrink-0">🌟</span>
+            </button>
+          </div>
+
+          <!-- Bottom Utility Bar: 📖 詞語總表 (36) | 🎙️ 粵語聲線 | 🔄 重設進度 -->
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
             <button
               type="button"
               data-action="open-vocab-modal"
               data-tab="all"
-              class="px-2.5 py-1.5 rounded-2xl bg-white hover:bg-[#f0f8ff] active:scale-95 border-2 border-[#a8d5ff] text-[#1d74d8] font-extrabold text-xs shadow-xs flex flex-col items-center leading-tight"
+              class="py-2 px-1.5 rounded-xl bg-white hover:bg-[#E0F2FE] active:scale-95 border border-[#BAE6FD] text-[#0284C7] font-black text-[11px] flex items-center justify-center gap-1 shadow-2xs"
             >
-              <span>📖 總表</span>
-              <span class="text-[10px] text-[#3b9eff]">(${CURRICULUM.length})</span>
+              <span>📖 詞語總表 (${CURRICULUM.length})</span>
             </button>
-          </div>
-        </header>
-
-        <!-- Main Home Body (Fits 100dvh without vertical scrolling) -->
-        <main class="flex-1 px-4 py-2 flex flex-col justify-between overflow-hidden">
-          <!-- Mastery Progress Card -->
-          <div class="bg-white rounded-2xl p-2.5 border border-[#c8e5ff] shadow-xs">
-            <div class="flex items-center justify-between text-xs font-bold mb-1">
-              <span class="text-[#1e3a5f]">🌟 Celine 掌握進度：<strong class="text-[#1d74d8]">${masteredCount}</strong> / ${CURRICULUM.length}</span>
-              <button
-                type="button"
-                data-action="reset-mastery"
-                class="text-[11px] font-bold text-[#648cb5] hover:text-[#e11d48] underline"
-              >
-                <span>重設進度</span>
-              </button>
-            </div>
-            <div class="w-full h-2 bg-[#e3f2ff] rounded-full overflow-hidden mb-1.5">
-              <div class="h-full bg-gradient-to-r from-[#5cb3ff] to-[#ff8fb8] rounded-full transition-all" style="width:${Math.round((masteredCount / CURRICULUM.length) * 100)}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-[#4b7aa8]">
-              <span>${state.ttsAvailable ? '🔊 粵語語音已就緒' : '⚠️ 裝置未支援自動朗讀，請看字練習'}</span>
-              <span class="bg-[#eef7ff] px-2 py-0.5 rounded-full font-semibold">HK筆順快取：${cachedCharsCount} 字</span>
-            </div>
-          </div>
-
-          <!-- 5 Practice Mode Cards -->
-          <div class="grid grid-cols-1 gap-1.5 my-0.5">
             <button
               type="button"
-              data-action="start-mode"
-              data-mode="sheet19"
-              class="w-full p-2.5 rounded-2xl bg-gradient-to-r from-[#3b9eff] to-[#237be0] hover:brightness-105 active:scale-[0.99] text-white shadow-md flex items-center justify-between text-left"
+              data-action="open-voice-modal"
+              class="py-2 px-1.5 rounded-xl bg-white hover:bg-[#E0F2FE] active:scale-95 border border-[#BAE6FD] text-[#0F294A] font-black text-[11px] flex items-center justify-center gap-1 shadow-2xs"
             >
-              <div>
-                <div class="text-sm font-black">🆕 習字簿詞語特訓 (${sheet19Count} 詞)</div>
-                <div class="text-[10px] text-[#e6f4ff] mt-0.5">集中溫習習字簿重點（豔麗、中華扁腦、海下灣…）</div>
-              </div>
-              <span class="text-xl">✍️</span>
+              <span>🎙️ 粵語聲線</span>
             </button>
-
             <button
               type="button"
-              data-action="start-mode"
-              data-mode="words29"
-              class="w-full p-2.5 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.99] border-2 border-[#7cc0ff] shadow-xs flex items-center justify-between text-left"
+              data-action="ask-reset-mastery"
+              class="py-2 px-1.5 rounded-xl bg-white hover:bg-[#FEF2F2] active:scale-95 border border-[#BAE6FD] text-[#64748B] font-black text-[11px] flex items-center justify-center gap-1 shadow-2xs"
             >
-              <div>
-                <div class="text-sm font-black text-[#1d74d8]">📚 全部詞語練習 (${words29Count} 詞)</div>
-                <div class="text-[10px] text-[#537ea8]">完整練習課文 18 核心詞語 + 11 習字簿詞語</div>
-              </div>
-              <span class="text-xl">📖</span>
+              <span>🔄 重設進度</span>
             </button>
-
-            <button
-              type="button"
-              data-action="start-mode"
-              data-mode="sentences3"
-              class="w-full p-2 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.99] border-2 border-[#c8e5ff] shadow-xs flex items-center justify-between text-left"
-            >
-              <div>
-                <div class="text-xs font-black text-[#1e3a5f]">📝 默句特訓 (${sentences3Count} 句)</div>
-                <div class="text-[10px] text-[#537ea8]">課文三大重點句重組與筆順練習</div>
-              </div>
-              <span class="text-lg">💬</span>
-            </button>
-
-            <div class="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                data-action="start-mode"
-                data-mode="random10"
-                class="p-2 rounded-2xl bg-white hover:bg-[#f2f9ff] active:scale-[0.98] border-2 border-[#c8e5ff] shadow-xs text-left flex flex-col justify-between"
-              >
-                <div class="flex items-center justify-between">
-                  <span class="text-base">🎲</span>
-                  <span class="text-[10px] font-extrabold text-[#1d74d8] bg-[#e6f3ff] px-2 py-0.5 rounded-full">10 題</span>
-                </div>
-                <div class="mt-0.5">
-                  <div class="text-xs font-black text-[#1e3a5f]">隨機 10 題測驗</div>
-                  <div class="text-[10px] text-[#5c84ad]">模擬小測抽考</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                data-action="start-mode"
-                data-mode="tricky"
-                class="p-2 rounded-2xl bg-[#fffbeb] hover:bg-[#fef3c7] active:scale-[0.98] border-2 border-[#fde68a] shadow-xs text-left flex flex-col justify-between"
-              >
-                <div class="flex items-center justify-between">
-                  <span class="text-base">⭐</span>
-                  <span class="text-[10px] font-extrabold text-[#b45309] bg-[#fef3c7] px-2 py-0.5 rounded-full">${trickyCount} 詞</span>
-                </div>
-                <div class="mt-0.5">
-                  <div class="text-xs font-black text-[#92400e]">難字溫習</div>
-                  <div class="text-[10px] text-[#b45309]">Tricky Words</div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Footer Quick Audio & Speed Bar -->
-          <div class="bg-[#e8f4ff] rounded-xl px-3 py-1.5 border border-[#c4e3ff] flex items-center justify-between text-[11px] text-[#356394]">
-            <span>💡 ① 辨字組詞 → ② HK筆順跟寫</span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                data-action="toggle-speed"
-                class="px-2 py-0.5 rounded-lg bg-white text-[#1d74d8] font-extrabold border border-[#b6dcff]"
-              >
-                <span>${state.prefs.speechRate === 1.0 ? '1.0x' : '0.7x'}</span>
-              </button>
-              <button
-                type="button"
-                data-action="test-audio"
-                class="font-extrabold text-[#1d74d8] underline"
-              >
-                <span>🔊 試音</span>
-              </button>
-            </div>
           </div>
         </main>
       `;
@@ -1389,24 +1546,27 @@
       if (!item) return renderHomeScreen();
 
       const isTricky = state.trickyIds.has(item.id);
+      const isMastered = state.masteredIds.has(item.id);
       const progressText = `${state.currentIndex + 1} / ${state.queue.length}`;
       const currentChar = state.practiceChars[state.charIndex] || state.practiceChars[0];
 
       return `
-        <!-- Top Compact Practice Navigation Bar -->
-        <header class="px-3 py-2 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
+        <!-- Top Compact Practice Bar -->
+        <header class="px-3 py-2 bg-white border-b-2 border-[#BAE6FD] flex items-center justify-between shrink-0">
           <button
             type="button"
             data-action="go-home"
-            class="px-2.5 py-1.5 rounded-xl bg-[#eef7ff] hover:bg-[#dceeff] active:scale-95 text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff]"
+            class="px-2.5 py-1.5 rounded-xl bg-[#F0F8FF] hover:bg-[#E0F2FE] active:scale-95 text-[#0284C7] font-black text-xs border border-[#BAE6FD]"
           >
             <span>🏠 主頁</span>
           </button>
 
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-black text-[#1e3a5f] bg-[#e6f3ff] px-2.5 py-1 rounded-full">${progressText}</span>
-            ${item.sheet19 ? '<span class="text-[10px] font-extrabold text-white bg-[#3b9eff] px-2 py-0.5 rounded-full">🆕習字簿</span>' : ''}
-            ${item.type === 'sentence' ? '<span class="text-[10px] font-extrabold text-white bg-[#ff8fb8] px-2 py-0.5 rounded-full">默句</span>' : ''}
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-black text-[#0F294A] bg-[#E0F2FE] px-2.5 py-1 rounded-full">${progressText}</span>
+            ${item.list === 'monday_beimo'
+              ? '<span class="text-[10px] font-black text-white bg-[#F472B6] px-2 py-0.5 rounded-full">星期一背默</span>'
+              : '<span class="text-[10px] font-black text-white bg-[#0284C7] px-2 py-0.5 rounded-full">課文衝刺</span>'}
+            ${isMastered ? '<span class="text-[10px] font-black text-white bg-[#10B981] px-1.5 py-0.5 rounded-full">✓</span>' : ''}
           </div>
 
           <div class="flex items-center gap-1">
@@ -1414,8 +1574,8 @@
               type="button"
               data-action="toggle-tricky"
               data-id="${item.id}"
-              class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#fef3c7] border-[#fbbf24]' : 'bg-[#f8fafc] border-[#e2e8f0]'} border flex items-center justify-center text-base active:scale-90"
-              title="加入難字星號"
+              class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#FEF9C3] border-[#FACC15]' : 'bg-[#F8FAFC] border-[#CBD5E1]'} border flex items-center justify-center text-base active:scale-90"
+              title="標記難字"
             >
               <span>${isTricky ? '⭐' : '☆'}</span>
             </button>
@@ -1423,50 +1583,60 @@
               type="button"
               data-action="open-vocab-modal"
               data-tab="all"
-              class="px-2 py-1.5 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-bold text-xs border border-[#bfe0ff] active:scale-95"
-              title="詞句總表"
+              class="px-2 py-1.5 rounded-xl bg-[#F0F8FF] text-[#0284C7] font-extrabold text-xs border border-[#BAE6FD] active:scale-95"
+              title="詞語總表"
             >
               <span>📖</span>
             </button>
           </div>
         </header>
 
-        <!-- Audio & Step Switcher Strip -->
-        <div class="px-3 py-2 bg-[#eef7ff] border-b border-[#cbe6ff] flex items-center justify-between gap-2 shrink-0">
+        <!-- Audio & Step Switcher Bar -->
+        <div class="px-3 py-1.5 bg-[#E0F2FE] border-b border-[#BAE6FD] flex items-center justify-between gap-1.5 shrink-0">
           <div class="flex items-center gap-1">
             <button
               type="button"
-              data-action="play-audio"
-              class="px-2.5 py-1.5 rounded-xl bg-[#3b9eff] hover:bg-[#2789eb] active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center gap-1"
+              data-action="play-audio-rate"
+              data-rate="1.0"
+              class="px-2.5 py-1.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] active:scale-95 text-white font-extrabold text-xs shadow-2xs"
             >
-              <span>🔊 粵語讀音</span>
+              <span>🔊 1.0x</span>
             </button>
             <button
               type="button"
-              data-action="toggle-speed"
-              class="px-2 py-1.5 rounded-xl bg-white text-[#1d74d8] font-extrabold text-[11px] border border-[#bfe0ff] active:scale-95"
+              data-action="play-audio-rate"
+              data-rate="0.7"
+              class="px-2 py-1.5 rounded-xl bg-white hover:bg-[#F0F8FF] active:scale-95 text-[#0284C7] font-extrabold text-xs border border-[#7DD3FC]"
             >
-              <span>${state.prefs.speechRate === 1.0 ? '1.0x' : '0.7x'}</span>
+              <span>🐢 0.7x</span>
+            </button>
+            <button
+              type="button"
+              data-action="toggle-hide-word"
+              class="px-2 py-1.5 rounded-xl ${state.prefs.hideTargetText ? 'bg-[#FCE7F3] text-[#BE185D] border-[#F472B6]' : 'bg-white text-[#475569] border-[#CBD5E1]'} border font-extrabold text-[11px] active:scale-95"
+              title="默寫遮字模式"
+            >
+              <span>${state.prefs.hideTargetText ? '🙈遮字' : '👁️顯示'}</span>
             </button>
           </div>
 
           <!-- Step 1 / Step 2 Tabs -->
-          <div class="flex items-center bg-white p-0.5 rounded-xl border border-[#bfe0ff]">
+          <div class="flex items-center bg-white p-0.5 rounded-xl border border-[#BAE6FD]">
             <button
               type="button"
               data-action="switch-step"
               data-step="1"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.step === 1 ? 'bg-[#3b9eff] text-white shadow-xs' : 'text-[#5580ab]'}"
+              class="px-2 py-1 rounded-lg text-[11px] font-black transition-all ${state.step === 1 ? 'bg-[#0284C7] text-white shadow-2xs' : 'text-[#64748B]'}"
             >
-              <span>① 辨字組詞</span>
+              <span>① 組詞選字</span>
             </button>
             <button
               type="button"
               data-action="switch-step"
               data-step="2"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.step === 2 ? 'bg-[#3b9eff] text-white shadow-xs' : 'text-[#5580ab]'}"
+              class="px-2 py-1 rounded-lg text-[11px] font-black transition-all ${state.step === 2 ? 'bg-[#0284C7] text-white shadow-2xs' : 'text-[#64748B]'}"
             >
-              <span>② 筆順書寫</span>
+              <span>② 盲寫記憶</span>
             </button>
           </div>
         </div>
@@ -1476,26 +1646,40 @@
       `;
     }
 
-    function renderStep1Body(item) {
-      const isSentence = item.type === 'sentence';
-      const slotSizeClass = isSentence
-        ? 'px-2.5 py-1.5 text-sm min-w-[48px]'
-        : 'w-12 h-12 text-2xl';
-      const tileSizeClass = isSentence
-        ? 'px-3 py-2 text-sm'
-        : 'w-12 h-12 text-2xl';
+    function renderMeaningVisualCard(item, showWord) {
+      return `
+        <div class="bg-white rounded-2xl p-2.5 border-2 border-[#BAE6FD] shadow-2xs flex items-center gap-2.5 shrink-0">
+          <!-- Bespoke 68x68 Meaning Illustration Box -->
+          <div class="w-[68px] h-[68px] rounded-2xl border-2 border-[#7DD3FC] overflow-hidden shrink-0 shadow-2xs bg-[#F0F8FF]">
+            ${item.svg}
+          </div>
+          <!-- Meaning, Visual Memory Cue & Word Badge -->
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <span class="text-[10px] font-black text-[#0284C7] bg-[#E0F2FE] px-2 py-0.5 rounded-full truncate">🖼️ ${item.cue}</span>
+              <span class="font-kaiti font-bold text-xs px-2 py-0.5 rounded-lg shrink-0 ${showWord ? 'bg-[#D1FAE5] text-[#065F46]' : 'bg-[#FCE7F3] text-[#BE185D]'}">
+                ${showWord ? item.text : '🙈 聽音看圖'}
+              </span>
+            </div>
+            <div class="text-xs font-extrabold text-[#0F294A] leading-snug line-clamp-2">${item.meaning}</div>
+            <div class="text-[10px] text-[#475569] truncate mt-0.5">${item.note}</div>
+          </div>
+        </div>
+      `;
+    }
 
+    function renderStep1Body(item) {
       const slotsHTML = state.selectedSlots.map((slot, idx) => {
         if (slot) {
           return `
-            <div class="${slotSizeClass} rounded-xl bg-[#dcfce7] border-2 border-[#4ade80] text-[#15803d] font-kaiti font-bold flex items-center justify-center shadow-xs animate-pop">
+            <div class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-[#D1FAE5] border-2 border-[#10B981] text-[#065F46] font-kaiti font-bold text-3xl flex items-center justify-center shadow-2xs animate-pop">
               ${slot.text}
             </div>
           `;
         }
         const isCurrentTarget = idx === state.selectedSlots.findIndex(s => s === null);
         return `
-          <div class="${slotSizeClass} rounded-xl bg-white border-2 ${isCurrentTarget ? 'border-[#3b9eff] ring-2 ring-[#bae0ff]' : 'border-dashed border-[#a6d3ff]'} text-[#93c5fd] font-bold flex items-center justify-center">
+          <div class="w-[52px] h-[52px] rounded-2xl bg-white border-2 ${isCurrentTarget ? 'border-[#0284C7] ring-2 ring-[#BAE6FD]' : 'border-dashed border-[#7DD3FC]'} text-[#7DD3FC] font-black text-base flex items-center justify-center">
             ${idx + 1}
           </div>
         `;
@@ -1510,43 +1694,39 @@
             data-action="tap-tile"
             data-pool-index="${idx}"
             ${tile.used ? 'disabled' : ''}
-            class="${tileSizeClass} rounded-xl font-kaiti font-bold flex items-center justify-center transition-all ${
+            class="w-[52px] h-[52px] rounded-2xl font-kaiti font-bold text-2xl flex items-center justify-center transition-all ${
               tile.used
-                ? 'bg-[#e2e8f0] text-transparent border border-[#cbd5e1] opacity-35 scale-90'
+                ? 'bg-[#E2E8F0] text-transparent border border-[#CBD5E1] opacity-35 scale-90'
                 : isHinted
-                  ? 'bg-[#fef3c7] text-[#b45309] border-2 border-[#f59e0b] ring-4 ring-[#fde68a] scale-105 shadow-md'
-                  : 'bg-white hover:bg-[#f0f8ff] active:scale-90 text-[#1e3a5f] border-2 border-[#9fd1ff] shadow-sm'
-            } ${isShaking ? 'animate-shake !border-[#fb7185] !bg-[#ffe4e6]' : ''}"
+                  ? 'bg-[#FEF9C3] text-[#854D0E] border-2 border-[#FACC15] ring-4 ring-[#FACC15]/50 scale-105 shadow-md'
+                  : 'bg-white hover:bg-[#F0F8FF] active:scale-90 text-[#0F294A] border-2 border-[#7DD3FC] shadow-sm'
+            } ${isShaking ? 'animate-shake !border-[#F472B6] !bg-[#FCE7F3]' : ''}"
           >
             <span>${tile.text}</span>
           </button>
         `;
       }).join('');
 
+      const showWordHint = !state.prefs.hideTargetText || state.step1Complete;
+
       return `
-        <main class="flex-1 px-4 py-2.5 flex flex-col justify-between overflow-hidden">
-          <!-- Meaning & Memory Hint Card -->
-          <div class="bg-white rounded-2xl p-3 border border-[#c8e5ff] shadow-xs">
-            <div class="text-[11px] font-extrabold text-[#3b9eff] mb-0.5">💡 詞義與記憶提示</div>
-            <div class="text-xs font-bold text-[#1e3a5f] leading-relaxed">${item.meaning}</div>
-            <div class="text-[11px] text-[#4e79a6] mt-1 bg-[#f3f9ff] px-2.5 py-1 rounded-lg border border-[#dceeff]">
-              ${item.note}
-            </div>
-          </div>
+        <main class="flex-1 px-3.5 py-2 flex flex-col justify-between overflow-hidden">
+          <!-- Picture + Meaning Card -->
+          ${renderMeaningVisualCard(item, showWordHint)}
 
           <!-- Target Answer Slots -->
-          <div class="my-1">
-            <div class="text-center text-xs font-extrabold text-[#356394] mb-1.5">
-              ${state.step1Complete ? '🎉 拼對了！即將進入筆順書寫…' : '👇 聽讀音，從干擾字卡中選出正確詞句'}
+          <div class="my-0.5">
+            <div class="text-center text-xs font-black text-[#0284C7] mb-1.5">
+              ${state.step1Complete ? '🎉 拼對了！即將進入盲寫記憶…' : '👇 看圖畫、聽讀音，選出正確詞語'}
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-1.5 min-h-[52px]">
+            <div class="flex flex-wrap items-center justify-center gap-2 min-h-[54px]">
               ${slotsHTML}
             </div>
           </div>
 
-          <!-- Scrambled Character / Chunk Pool WITH Distractors -->
-          <div class="bg-[#eaf5ff] rounded-2xl p-3 border border-[#bfe0ff]">
-            <div class="text-[10px] font-bold text-[#5580ab] text-center mb-1.5">
+          <!-- Shuffled Tile Bank (Target Chars + 4 Confusable Distractors) -->
+          <div class="bg-[#E0F2FE]/80 rounded-2xl p-2.5 border-2 border-[#BAE6FD]">
+            <div class="text-[10px] font-extrabold text-[#0369A1] text-center mb-1.5">
               小心形近字干擾！共 ${state.poolTiles.length} 張字卡
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2">
@@ -1555,11 +1735,11 @@
           </div>
 
           <!-- Bottom Actions -->
-          <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
             <button
               type="button"
               data-action="reset-step1"
-              class="py-2.5 px-2 rounded-xl bg-white border border-[#bfe0ff] text-[#1e3a5f] font-bold text-xs active:scale-95"
+              class="py-2 px-2 rounded-xl bg-white border border-[#BAE6FD] text-[#0F294A] font-extrabold text-xs active:scale-95"
             >
               <span>🔄 重排</span>
             </button>
@@ -1567,14 +1747,14 @@
               type="button"
               data-action="switch-step"
               data-step="2"
-              class="py-2.5 px-2 rounded-xl bg-[#3b9eff] text-white font-extrabold text-xs shadow-xs active:scale-95"
+              class="py-2 px-2 rounded-xl bg-[#0284C7] text-white font-black text-xs shadow-2xs active:scale-95"
             >
-              <span>✍️ 直接寫字</span>
+              <span>✍️ 直接盲寫</span>
             </button>
             <button
               type="button"
               data-action="next-item"
-              class="py-2.5 px-2 rounded-xl bg-white border border-[#bfe0ff] text-[#1d74d8] font-bold text-xs active:scale-95"
+              class="py-2 px-2 rounded-xl bg-white border border-[#BAE6FD] text-[#0284C7] font-extrabold text-xs active:scale-95"
             >
               <span>⏭️ 下一題</span>
             </button>
@@ -1585,37 +1765,53 @@
 
     function renderStep2Body(item, currentChar) {
       const isHkPatched = Boolean(HK_EDB_STROKE_OVERRIDES[currentChar]);
+      const charProgressLabel = `第 ${state.charIndex + 1} / ${state.practiceChars.length} 字`;
+
       return `
-        <main class="flex-1 px-3.5 py-2 flex flex-col justify-between overflow-hidden">
-          <!-- Character Selector Tabs for Multi-Character Words/Sentences -->
-          <div id="step2-char-tabs" class="flex items-center justify-center gap-1.5 overflow-x-auto py-0.5 shrink-0">
-            ${buildCharTabsHTML()}
+        <main class="flex-1 px-3.5 py-1.5 flex flex-col justify-between overflow-hidden">
+          <!-- Compact Picture + Meaning Strip in Step 2 so Celine remembers what she is writing -->
+          <div class="bg-white rounded-2xl px-2.5 py-1.5 border border-[#BAE6FD] shadow-2xs flex items-center gap-2 shrink-0">
+            <div class="w-11 h-11 rounded-xl border border-[#7DD3FC] overflow-hidden shrink-0">
+              ${item.svg}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-black text-[#0284C7] truncate">🖼️ ${item.cue}</div>
+              <div class="text-[11px] font-bold text-[#0F294A] truncate">${item.meaning}</div>
+            </div>
           </div>
 
-          <!-- Radical Breakdown Pill + Direct HK EDB Reference Link -->
-          <div class="flex items-center justify-center gap-1.5 flex-wrap shrink-0">
-            ${renderRadicalPills(currentChar)}
-            <a
-              href="https://www.edbchinese.hk/lexlist_ch/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1d74d8] bg-white hover:bg-[#eef7ff] px-2 py-0.5 rounded-full border border-[#9fd1ff] shadow-2xs"
-              title="開啟香港教育局《香港小學學習字詞表》查閱官方楷書及筆順"
-            >
-              <span>🇭🇰 教育局字詞表</span>
-            </a>
-            ${isHkPatched ? '<span class="text-[10px] font-extrabold text-[#15803d] bg-[#dcfce7] px-2 py-0.5 rounded-full border border-[#86efac]">HK筆順已校準</span>' : ''}
+          <!-- Character Tabs + Radical / HK EDB Reference Row -->
+          <div class="flex items-center justify-between gap-1 shrink-0">
+            <div class="flex items-center gap-1 overflow-x-auto">
+              <span class="text-[10px] font-black text-[#0284C7] bg-white px-1.5 py-0.5 rounded-lg border border-[#BAE6FD] shrink-0">${charProgressLabel}</span>
+              <div id="step2-char-tabs" class="flex items-center gap-1">
+                ${buildCharTabsHTML()}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${state.showCharOutline ? renderRadicalPills(currentChar) : ''}
+              <a
+                href="https://www.edbchinese.hk/lexlist_ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center text-[10px] font-black text-[#0284C7] bg-white hover:bg-[#F0F8FF] px-2 py-0.5 rounded-full border border-[#7DD3FC]"
+                title="開啟香港教育局《香港小學學習字詞表》"
+              >
+                <span>🇭🇰字詞表</span>
+              </a>
+              ${isHkPatched ? '<span class="text-[9px] font-black text-[#047857] bg-[#D1FAE5] px-1.5 py-0.5 rounded-full">HK</span>' : ''}
+            </div>
           </div>
 
-          <!-- 240x240 Mi-Zi-Ge (米字格) Writing Board -->
-          <div class="flex flex-col items-center justify-center my-0.5 shrink-0">
-            <div class="relative w-[240px] h-[240px] bg-white rounded-2xl border-2 border-[#7cc0ff] shadow-md overflow-hidden">
-              <!-- Traditional Mi-Zi-Ge Grid Lines -->
+          <!-- 240x240 Mi-Zi-Ge (米字格) Box (Guideline Hidden by Default!) -->
+          <div class="flex flex-col items-center justify-center shrink-0">
+            <div class="relative w-[240px] h-[240px] bg-white rounded-2xl border-2 border-[#38BDF8] shadow-md overflow-hidden">
+              <!-- Traditional Mi-Zi-Ge Grid Lines (Always visible for centering) -->
               <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-                <line x1="120" y1="0" x2="120" y2="240" stroke="#cfe8ff" stroke-width="1.2" stroke-dasharray="5,5" />
-                <line x1="0" y1="120" x2="240" y2="120" stroke="#cfe8ff" stroke-width="1.2" stroke-dasharray="5,5" />
-                <line x1="0" y1="0" x2="240" y2="240" stroke="#e2f1ff" stroke-width="1" stroke-dasharray="4,6" />
-                <line x1="240" y1="0" x2="0" y2="240" stroke="#e2f1ff" stroke-width="1" stroke-dasharray="4,6" />
+                <line x1="120" y1="0" x2="120" y2="240" stroke="#BAE6FD" stroke-width="1.2" stroke-dasharray="5,5" />
+                <line x1="0" y1="120" x2="240" y2="120" stroke="#BAE6FD" stroke-width="1.2" stroke-dasharray="5,5" />
+                <line x1="0" y1="0" x2="240" y2="240" stroke="#E0F2FE" stroke-width="1" stroke-dasharray="4,6" />
+                <line x1="240" y1="0" x2="0" y2="240" stroke="#E0F2FE" stroke-width="1" stroke-dasharray="4,6" />
               </svg>
 
               <!-- Option 1: HanziWriter Vector Target -->
@@ -1625,13 +1821,13 @@
               <canvas id="freehand-fallback-canvas" class="hidden absolute inset-0 z-20 w-[240px] h-[240px] touch-none"></canvas>
             </div>
 
-            <!-- Live Stroke Guidance Status Pill -->
-            <div id="hw-status-banner" class="mt-1.5 text-[11px] font-extrabold text-[#1d74d8] bg-[#e6f3ff] px-3 py-1 rounded-full border border-[#bfe0ff] text-center max-w-[340px] truncate">
+            <!-- Live Stroke Guidance Pill -->
+            <div id="hw-status-banner" class="mt-1 text-[10px] font-extrabold text-[#0284C7] bg-[#E0F2FE] px-3 py-0.5 rounded-full border border-[#BAE6FD] text-center max-w-[360px] truncate">
               ${state.hwStatusText}
             </div>
           </div>
 
-          <!-- Step 2 Action Buttons -->
+          <!-- Step 2 Action Controls (Includes prominent 👁️ 顯示字形提示 toggle) -->
           <div id="step2-controls" class="w-full shrink-0">
             ${buildStep2ControlsHTML()}
           </div>
@@ -1640,13 +1836,44 @@
     }
 
     // -------------------------------------------------------------------------
-    // 12. MODALS: VOCABULARY BROWSER (📖 總表 32) & VOICE PICKER (🎙️)
+    // 13. MODALS: VOCABULARY BROWSER (📖 詞語總表 36), VOICE PICKER (🎙️), RESET
     // -------------------------------------------------------------------------
+    function renderConfirmResetModal() {
+      if (state.activeModal !== 'confirm_reset') return '';
+      return `
+        <div class="absolute inset-0 z-50 bg-[#0F294A]/50 backdrop-blur-[2px] flex items-center justify-center p-5 animate-pop">
+          <div class="bg-white w-full max-w-[320px] rounded-3xl border-2 border-[#BAE6FD] p-5 shadow-2xl text-center">
+            <div class="text-3xl mb-2">🔄</div>
+            <div class="font-black text-base text-[#0F294A]">重設 Celine 的衝刺進度？</div>
+            <div class="text-xs text-[#64748B] mt-1 leading-relaxed">
+              將會清除「已掌握」進度記錄（保留星號難字與筆順字庫快取）。
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button
+                type="button"
+                data-action="close-modal"
+                class="py-2.5 rounded-xl bg-[#F1F5F9] text-[#475569] font-extrabold text-xs active:scale-95"
+              >
+                <span>取消</span>
+              </button>
+              <button
+                type="button"
+                data-action="confirm-reset-mastery"
+                class="py-2.5 rounded-xl bg-[#EF4444] text-white font-extrabold text-xs shadow-2xs active:scale-95"
+              >
+                <span>確定重設</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderVoiceModal() {
       if (state.activeModal !== 'voice') return '';
 
       const voiceListHTML = state.voices.length === 0
-        ? `<div class="text-center py-8 text-xs font-bold text-[#648cb5]">裝置暫未列出語音包，系統將自動嘗試粵語 (zh-HK) 朗讀 🎙️</div>`
+        ? `<div class="text-center py-8 text-xs font-bold text-[#64748B]">裝置暫未列出語音包，系統將自動嘗試粵語 (zh-HK) 朗讀 🎙️</div>`
         : state.voices.slice(0, 18).map(v => {
             const selected = v.voiceURI === state.prefs.voiceURI;
             return `
@@ -1654,11 +1881,11 @@
                 type="button"
                 data-action="select-voice"
                 data-voice-uri="${v.voiceURI}"
-                class="w-full p-2.5 rounded-2xl border ${selected ? 'bg-[#e3f2ff] border-[#3b9eff] text-[#1d74d8]' : 'bg-white border-[#c8e5ff] text-[#1e3a5f]'} flex items-center justify-between text-left active:scale-[0.99]"
+                class="w-full p-2.5 rounded-2xl border ${selected ? 'bg-[#E0F2FE] border-[#0284C7] text-[#0284C7]' : 'bg-white border-[#BAE6FD] text-[#0F294A]'} flex items-center justify-between text-left active:scale-[0.99]"
               >
                 <div class="min-w-0 pr-2">
                   <div class="text-xs font-black truncate">${v.name}</div>
-                  <div class="text-[10px] text-[#5580ab]">語言代碼：${v.lang}</div>
+                  <div class="text-[10px] text-[#64748B]">語言代碼：${v.lang}</div>
                 </div>
                 <span class="text-sm shrink-0">${selected ? '✅' : '🔊'}</span>
               </button>
@@ -1666,14 +1893,14 @@
           }).join('');
 
       return `
-        <div class="absolute inset-0 z-40 bg-[#0f294a]/45 backdrop-blur-[2px] flex flex-col justify-center p-4 animate-pop">
-          <div class="bg-[#f4faff] w-full max-h-[82dvh] rounded-3xl border-2 border-[#9fd1ff] shadow-2xl flex flex-col overflow-hidden">
-            <div class="px-4 py-3 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
-              <div class="font-black text-sm text-[#1e3a5f]">🎙️ 選擇粵語朗讀語音</div>
+        <div class="absolute inset-0 z-40 bg-[#0F294A]/45 backdrop-blur-[2px] flex flex-col justify-center p-4 animate-pop">
+          <div class="bg-[#F0F8FF] w-full max-h-[82dvh] rounded-3xl border-2 border-[#7DD3FC] shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b border-[#BAE6FD] flex items-center justify-between shrink-0">
+              <div class="font-black text-sm text-[#0F294A]">🎙️ 選擇粵語聲線</div>
               <button
                 type="button"
                 data-action="close-modal"
-                class="px-3 py-1 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff]"
+                class="px-3 py-1 rounded-xl bg-[#E0F2FE] text-[#0284C7] font-extrabold text-xs border border-[#7DD3FC]"
               >
                 <span>✕ 關閉</span>
               </button>
@@ -1691,46 +1918,52 @@
 
       const q = (state.modalSearch || '').trim().toLowerCase();
       const filtered = CURRICULUM.filter(item => {
-        if (state.modalTab === 'word' && item.type !== 'word') return false;
-        if (state.modalTab === 'sheet19' && !item.sheet19) return false;
-        if (state.modalTab === 'sentence' && item.type !== 'sentence') return false;
+        if (state.modalTab === 'chapter_sprint' && item.list !== 'chapter_sprint') return false;
+        if (state.modalTab === 'monday_beimo' && item.list !== 'monday_beimo') return false;
         if (state.modalTab === 'tricky' && !state.trickyIds.has(item.id)) return false;
         if (q) {
-          return item.text.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q);
+          return item.text.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q) || item.cue.toLowerCase().includes(q);
         }
         return true;
       });
 
+      const chapterCount = CURRICULUM.filter(i => i.list === 'chapter_sprint').length;
+      const mondayCount = CURRICULUM.filter(i => i.list === 'monday_beimo').length;
+
       const tabs = [
         { id: 'all', label: `全部(${CURRICULUM.length})` },
-        { id: 'sheet19', label: '🆕習字簿(19)' },
-        { id: 'word', label: '詞語(29)' },
-        { id: 'sentence', label: '默句(3)' },
+        { id: 'chapter_sprint', label: `課文衝刺(${chapterCount})` },
+        { id: 'monday_beimo', label: `星期一背默(${mondayCount})` },
         { id: 'tricky', label: `⭐難字(${state.trickyIds.size})` }
       ];
 
       const listHTML = filtered.length === 0
-        ? `<div class="text-center py-10 text-xs font-bold text-[#648cb5]">找不到符合條件的詞句 🐶</div>`
+        ? `<div class="text-center py-10 text-xs font-bold text-[#64748B]">找不到符合條件的詞語 🐶</div>`
         : filtered.map(item => {
             const isTricky = state.trickyIds.has(item.id);
             const isDone = state.masteredIds.has(item.id);
             return `
-              <div class="bg-white rounded-2xl p-2.5 border border-[#c8e5ff] shadow-xs flex items-center justify-between gap-2">
+              <div class="bg-white rounded-2xl p-2.5 border border-[#BAE6FD] shadow-2xs flex items-center justify-between gap-2">
+                <!-- Thumbnail Picture -->
+                <div class="w-12 h-12 rounded-xl border border-[#7DD3FC] overflow-hidden shrink-0">
+                  ${item.svg}
+                </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-kaiti font-bold text-base text-[#1e3a5f]">${item.text}</span>
-                    ${item.sheet19 ? '<span class="text-[10px] font-extrabold bg-[#e0f2fe] text-[#0284c7] px-1.5 py-0.5 rounded-md">🆕習字簿</span>' : ''}
-                    ${item.type === 'sentence' ? '<span class="text-[10px] font-extrabold bg-[#fce7f3] text-[#db2777] px-1.5 py-0.5 rounded-md">默句</span>' : ''}
-                    ${isDone ? '<span class="text-[10px]">✅</span>' : ''}
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="font-kaiti font-bold text-base text-[#0F294A]">${item.text}</span>
+                    ${item.list === 'monday_beimo'
+                      ? '<span class="text-[9px] font-extrabold bg-[#FCE7F3] text-[#DB2777] px-1.5 py-0.5 rounded-md">星期一背默</span>'
+                      : '<span class="text-[9px] font-extrabold bg-[#E0F2FE] text-[#0284C7] px-1.5 py-0.5 rounded-md">課文衝刺</span>'}
+                    ${isDone ? '<span class="text-[9px] font-bold bg-[#D1FAE5] text-[#047857] px-1.5 py-0.5 rounded-md">✓</span>' : ''}
                   </div>
-                  <div class="text-[11px] text-[#537ea8] truncate mt-0.5">${item.meaning}</div>
+                  <div class="text-[11px] text-[#475569] truncate mt-0.5">${item.meaning}</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     data-action="modal-speak"
                     data-text="${item.text}"
-                    class="w-8 h-8 rounded-xl bg-[#e6f3ff] text-[#1d74d8] flex items-center justify-center text-sm active:scale-90"
+                    class="w-8 h-8 rounded-xl bg-[#E0F2FE] text-[#0284C7] flex items-center justify-center text-sm active:scale-90"
                     title="粵語發音"
                   >
                     <span>🔊</span>
@@ -1739,7 +1972,7 @@
                     type="button"
                     data-action="toggle-tricky"
                     data-id="${item.id}"
-                    class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#fef3c7]' : 'bg-[#f8fafc]'} border border-[#e2e8f0] flex items-center justify-center text-sm active:scale-90"
+                    class="w-8 h-8 rounded-xl ${isTricky ? 'bg-[#FEF9C3] border-[#FACC15]' : 'bg-[#F8FAFC] border-[#CBD5E1]'} border flex items-center justify-center text-sm active:scale-90"
                     title="標記難字"
                   >
                     <span>${isTricky ? '⭐' : '☆'}</span>
@@ -1748,7 +1981,7 @@
                     type="button"
                     data-action="modal-practice-item"
                     data-id="${item.id}"
-                    class="px-2.5 py-1.5 rounded-xl bg-[#3b9eff] text-white font-extrabold text-xs active:scale-95"
+                    class="px-2 py-1.5 rounded-xl bg-[#0284C7] text-white font-extrabold text-xs active:scale-95"
                   >
                     <span>練習</span>
                   </button>
@@ -1758,28 +1991,28 @@
           }).join('');
 
       return `
-        <div class="absolute inset-0 z-40 bg-[#0f294a]/45 backdrop-blur-[2px] flex flex-col justify-end sm:justify-center p-2.5 animate-pop">
-          <div class="bg-[#f4faff] w-full h-[90dvh] sm:h-[86dvh] rounded-3xl border-2 border-[#9fd1ff] shadow-2xl flex flex-col overflow-hidden">
+        <div class="absolute inset-0 z-40 bg-[#0F294A]/45 backdrop-blur-[2px] flex flex-col justify-end sm:justify-center p-2.5 animate-pop">
+          <div class="bg-[#F0F8FF] w-full h-[90dvh] sm:h-[86dvh] rounded-3xl border-2 border-[#7DD3FC] shadow-2xl flex flex-col overflow-hidden">
             <!-- Modal Header -->
-            <div class="px-4 py-3 bg-white border-b border-[#cbe6ff] flex items-center justify-between shrink-0">
-              <div class="font-black text-sm text-[#1e3a5f]">📖 詞句總表 (${CURRICULUM.length} 詞句)</div>
+            <div class="px-4 py-3 bg-white border-b border-[#BAE6FD] flex items-center justify-between shrink-0">
+              <div class="font-black text-sm text-[#0F294A]">📖 詞語總表 (${CURRICULUM.length} 詞 · 附記憶畫像)</div>
               <button
                 type="button"
                 data-action="close-modal"
-                class="px-3 py-1 rounded-xl bg-[#eef7ff] text-[#1d74d8] font-extrabold text-xs border border-[#bfe0ff] active:scale-95"
+                class="px-3 py-1 rounded-xl bg-[#E0F2FE] text-[#0284C7] font-extrabold text-xs border border-[#7DD3FC] active:scale-95"
               >
                 <span>✕ 關閉</span>
               </button>
             </div>
 
             <!-- Search & Category Tabs -->
-            <div class="px-3 pt-2.5 pb-2 bg-[#eef7ff] border-b border-[#cbe6ff] shrink-0">
+            <div class="px-3 pt-2.5 pb-2 bg-[#E0F2FE]/60 border-b border-[#BAE6FD] shrink-0">
               <input
                 type="search"
                 data-action="modal-search"
                 value="${state.modalSearch}"
-                placeholder="🔍 搜尋詞語或解釋（例如：珊瑚、海下灣…）"
-                class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#b6dcff] text-xs font-semibold text-[#1e3a5f] focus:outline-none focus:border-[#3b9eff]"
+                placeholder="🔍 搜尋詞語、圖畫提示或英文解釋…"
+                class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#7DD3FC] text-xs font-semibold text-[#0F294A] focus:outline-none focus:border-[#0284C7]"
               />
               <div class="flex items-center gap-1 overflow-x-auto mt-2 pb-0.5">
                 ${tabs.map(t => `
@@ -1787,10 +2020,10 @@
                     type="button"
                     data-action="modal-tab"
                     data-tab="${t.id}"
-                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition-all ${
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0 transition-all ${
                       state.modalTab === t.id
-                        ? 'bg-[#3b9eff] text-white shadow-xs'
-                        : 'bg-white text-[#46739e] border border-[#c8e5ff]'
+                        ? 'bg-[#0284C7] text-white shadow-2xs'
+                        : 'bg-white text-[#0369A1] border border-[#BAE6FD]'
                     }"
                   >
                     <span>${t.label}</span>
@@ -1809,18 +2042,18 @@
     }
 
     // -------------------------------------------------------------------------
-    // 13. MASTER RENDER & UNIFIED TOUCH-SAFE DELEGATED EVENT DISPATCHER
+    // 14. MASTER RENDER & UNIFIED TOUCH-SAFE EVENT DELEGATION
     // -------------------------------------------------------------------------
     function render() {
       const app = document.getElementById('app');
       if (!app) return;
 
       const screenHTML = state.screen === 'practice' ? renderPracticeScreen() : renderHomeScreen();
-      const modalHTML = renderVocabModal() + renderVoiceModal();
+      const modalHTML = renderVocabModal() + renderVoiceModal() + renderConfirmResetModal();
       const toastHTML = `
         <div
           id="app-toast"
-          class="${state.toastMsg ? '' : 'hidden'} absolute bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#1e3a5f]/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg whitespace-nowrap pointer-events-none"
+          class="${state.toastMsg ? '' : 'hidden'} absolute bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#0F294A]/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg whitespace-nowrap pointer-events-none"
         >
           ${state.toastMsg || ''}
         </div>
@@ -1841,7 +2074,7 @@
 
         switch (action) {
           case 'start-mode':
-            startPractice(btn.dataset.mode || 'all');
+            startPractice(btn.dataset.mode || 'chapter_sprint');
             break;
 
           case 'go-home':
@@ -1862,6 +2095,19 @@
             render();
             break;
 
+          case 'ask-reset-mastery':
+            state.activeModal = 'confirm_reset';
+            render();
+            break;
+
+          case 'confirm-reset-mastery':
+            state.masteredIds.clear();
+            saveAppState();
+            state.activeModal = 'none';
+            showToast('🔄 已重設掌握進度');
+            render();
+            break;
+
           case 'close-modal':
             state.activeModal = 'none';
             render();
@@ -1872,14 +2118,7 @@
             saveAppState();
             state.activeModal = 'none';
             render();
-            speakCantonese('你好，準備好默書未呀？');
-            break;
-
-          case 'reset-mastery':
-            state.masteredIds.clear();
-            saveAppState();
-            showToast('🔄 已重設掌握進度');
-            render();
+            speakCantonese('你好，準備好默書衝刺未呀？');
             break;
 
           case 'modal-tab':
@@ -1900,10 +2139,10 @@
             if (!id) break;
             if (state.trickyIds.has(id)) {
               state.trickyIds.delete(id);
-              showToast('已從難字重溫移除');
+              showToast('已從難字溫習移除');
             } else {
               state.trickyIds.add(id);
-              showToast('⭐ 已加入難字重溫！');
+              showToast('⭐ 已加入難字溫習！');
             }
             saveAppState();
             render();
@@ -1913,23 +2152,20 @@
             break;
           }
 
-          case 'toggle-speed':
-            state.prefs.speechRate = state.prefs.speechRate === 1.0 ? 0.7 : 1.0;
+          case 'toggle-hide-word':
+            state.prefs.hideTargetText = !state.prefs.hideTargetText;
             saveAppState();
-            showToast(state.prefs.speechRate === 1.0 ? '🔊 語速：1.0x 正常' : '🐢 語速：0.7x 慢讀');
+            showToast(state.prefs.hideTargetText ? '🙈 已開啟「默寫遮字」模式' : '👁️ 已顯示詞語提示');
             render();
             if (state.screen === 'practice' && state.step === 2) {
               initCharacterWriter();
             }
             break;
 
-          case 'test-audio':
-            speakCantonese('坐玻璃底船看珊瑚');
-            break;
-
-          case 'play-audio': {
+          case 'play-audio-rate': {
+            const rate = parseFloat(btn.dataset.rate || '1.0');
             const item = state.queue[state.currentIndex];
-            if (item) speakCantonese(item.text);
+            if (item) speakCantonese(item.text, rate);
             break;
           }
 
@@ -1960,7 +2196,7 @@
               state.currentIndex += 1;
               loadCurrentItem();
             } else {
-              showToast('🏆 已完成本輪全部默書練習！');
+              showToast('🏆 已完成本輪衝刺練習！');
               destroyHanziWriter();
               state.screen = 'home';
               render();
@@ -1985,10 +2221,6 @@
 
           case 'hw-toggle-mode':
             toggleHwMode();
-            break;
-
-          case 'hw-pen-width':
-            togglePenWidth();
             break;
 
           case 'hw-next-char':
